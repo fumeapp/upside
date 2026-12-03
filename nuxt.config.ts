@@ -7,6 +7,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ["~/assets/css/main.css"],
   runtimeConfig: {
+    googleAdsLeadKey: "",
     mail: {
       from: "upside@fume.bio",
       to: "Jeff@UpsideLifts.com",
