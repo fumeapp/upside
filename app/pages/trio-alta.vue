@@ -101,6 +101,8 @@ useHead({
           image: "https://upsidelifts.com/images/home/trio-alta-studio.jpg",
           url: "https://upsidelifts.com/trio-alta",
           sku: "STILTZ-TRIO-ALTA",
+          lowPrice: 38000,
+          highPrice: 54000,
         }),
       ),
     },

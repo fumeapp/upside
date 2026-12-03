@@ -100,6 +100,8 @@ useHead({
           image: "https://upsidelifts.com/images/home/duo-alta-v2.jpg",
           url: "https://upsidelifts.com/duo-alta",
           sku: "STILTZ-DUO-ALTA",
+          lowPrice: 30000,
+          highPrice: 44000,
         }),
       ),
     },

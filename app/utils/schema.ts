@@ -21,6 +21,8 @@ export const buildProductSchema = (options: {
   image: string;
   url: string;
   sku: string;
+  lowPrice: number;
+  highPrice: number;
 }) => ({
   "@context": "https://schema.org",
   "@type": "Product",
@@ -33,10 +35,19 @@ export const buildProductSchema = (options: {
     "@type": "Brand",
     name: "Stiltz",
   },
-  seller: {
-    "@type": "HomeAndConstructionBusiness",
-    name: "Upside Home Lifts",
-    telephone: "+1-949-418-9517",
-    url: "https://upsidelifts.com",
+  offers: {
+    "@type": "AggregateOffer",
+    priceCurrency: "USD",
+    lowPrice: options.lowPrice,
+    highPrice: options.highPrice,
+    offerCount: 2,
+    availability: "https://schema.org/InStock",
+    url: options.url,
+    seller: {
+      "@type": "HomeAndConstructionBusiness",
+      name: "Upside Home Lifts",
+      telephone: "+1-949-418-9517",
+      url: "https://upsidelifts.com",
+    },
   },
 });
