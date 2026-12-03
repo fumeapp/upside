@@ -17,6 +17,17 @@ function handleMobileConsultation() {
   openConsultation();
 }
 
+function handleStickyQuote() {
+  if (import.meta.client) {
+    const estimator = document.getElementById("price-estimator");
+    if (estimator) {
+      estimator.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+  }
+  openConsultation();
+}
+
 const navItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Models",
@@ -226,7 +237,7 @@ const footerColumns: FooterColumn[] = [
     </UContainer>
   </div>
 
-  <UFooter>
+  <UFooter class="pb-20 lg:pb-0">
     <template #top>
       <UContainer>
         <UFooterColumns :columns="footerColumns">
@@ -264,4 +275,30 @@ const footerColumns: FooterColumn[] = [
       />
     </template>
   </UFooter>
+
+  <!-- Sticky Mobile Bottom Bar (80% of Paid Search visitors are on mobile) -->
+  <div
+    class="border-default bg-default/95 fixed inset-x-0 bottom-0 z-40 border-t px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden"
+  >
+    <div class="mx-auto grid max-w-lg grid-cols-2 gap-2.5">
+      <UButton
+        label="949.418.9517"
+        icon="i-lucide-phone"
+        color="neutral"
+        variant="outline"
+        size="lg"
+        to="tel:+19494189517"
+        block
+      />
+      <UButton
+        label="Get Free Quote"
+        trailing-icon="i-lucide-arrow-right"
+        color="primary"
+        variant="solid"
+        size="lg"
+        block
+        @click="handleStickyQuote"
+      />
+    </div>
+  </div>
 </template>

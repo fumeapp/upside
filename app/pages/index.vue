@@ -21,11 +21,11 @@ useSeoMeta({
 
 const heroLinks: ButtonProps[] = [
   {
-    label: "Get a Free Consultation",
+    label: "Get Pricing & Free Brochure",
     size: "xl",
     color: "primary",
     trailingIcon: "i-lucide-arrow-right",
-    onClick: () => openConsultation(),
+    to: "#price-estimator",
   },
   {
     label: "Call 949.418.9517",
@@ -406,6 +406,12 @@ useHead({
         </div>
       </UPageCard>
     </UPageHero>
+
+    <section class="border-default border-y bg-neutral-50/70 py-10 sm:py-14 dark:bg-neutral-950/40">
+      <UContainer>
+        <CostEstimator />
+      </UContainer>
+    </section>
 
     <UPageSection
       id="why-stiltz"

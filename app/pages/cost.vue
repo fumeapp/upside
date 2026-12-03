@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { AccordionItem, ButtonProps, PageFeatureProps, TableColumn } from "@nuxt/ui";
 
-const { openConsultation } = useConsultationModal();
-
 useSeoMeta({
   title: "Stiltz Home Elevator Cost & Pricing Guide (Orange County)",
   ogTitle: "How Much Does a Stiltz Home Elevator Cost in Orange County?",
@@ -12,19 +10,19 @@ useSeoMeta({
 
 const heroLinks: ButtonProps[] = [
   {
-    label: "Request Your Custom Quote",
+    label: "See 30-Second Price Estimate",
     size: "xl",
     color: "primary",
-    trailingIcon: "i-lucide-arrow-right",
-    onClick: () => openConsultation(),
+    trailingIcon: "i-lucide-arrow-down",
+    to: "#price-estimator",
   },
   {
-    label: "Ask About Veteran Special",
+    label: "Call Jeff · 949.418.9517",
     size: "xl",
-    color: "secondary",
+    color: "neutral",
     variant: "subtle",
-    icon: "i-lucide-medal",
-    onClick: () => openConsultation({ veteranSpecial: true }),
+    icon: "i-lucide-phone",
+    to: "tel:+19494189517",
   },
 ];
 
@@ -129,18 +127,26 @@ useHead({
 <template>
   <UPage>
     <UPageHero
-      headline="Orange County Home Elevator Pricing Guide"
+      headline="Southern California Home Elevator Pricing Guide"
       title="How much does a Stiltz Homelift cost?"
       description="Because Stiltz elevators require no shaft, no concrete pit, and no machine room, total installed cost is dramatically lower—and far faster—than a conventional residential elevator."
       :links="heroLinks"
       :ui="{
-        container: 'min-w-0 py-12 sm:py-16 lg:py-20',
+        container: 'min-w-0 py-8 sm:py-12 lg:py-14',
       }"
     >
       <template #top>
         <HeroBackground />
       </template>
     </UPageHero>
+
+    <section class="pb-12 sm:pb-16">
+      <UContainer>
+        <CostEstimator />
+      </UContainer>
+    </section>
+
+    <USeparator />
 
     <UPageSection
       headline="What Goes Into a Turnkey Quote"
