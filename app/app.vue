@@ -32,10 +32,11 @@ const localBusinessSchema = {
     postalCode: "92614",
     addressCountry: "US",
   },
-  areaServed: {
-    "@type": "AdministrativeArea",
-    name: "Orange County, CA",
-  },
+  areaServed: [
+    { "@type": "AdministrativeArea", name: "Orange County, CA" },
+    { "@type": "AdministrativeArea", name: "Los Angeles County, CA" },
+    { "@type": "AdministrativeArea", name: "San Diego County, CA" },
+  ],
   identifier: "CA License #1164819",
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -46,9 +47,20 @@ const localBusinessSchema = {
         itemOffered: {
           "@type": "Product",
           name: "Stiltz Duo Alta Home Elevator",
+          url: `${siteUrl}/duo-alta`,
+          image: `${siteUrl}/images/home/duo-alta-v2.jpg`,
           brand: { "@type": "Brand", name: "Stiltz" },
           description:
             "Compact 2-person shaftless home elevator with 8.5 sq ft footprint, 375 lb weight limit, and up to 14 ft travel.",
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "USD",
+            lowPrice: 30000,
+            highPrice: 44000,
+            offerCount: 2,
+            availability: "https://schema.org/InStock",
+            url: `${siteUrl}/duo-alta`,
+          },
         },
       },
       {
@@ -56,9 +68,20 @@ const localBusinessSchema = {
         itemOffered: {
           "@type": "Product",
           name: "Stiltz Trio Alta Home Elevator",
+          url: `${siteUrl}/trio-alta`,
+          image: `${siteUrl}/images/home/trio-alta-studio.jpg`,
           brand: { "@type": "Brand", name: "Stiltz" },
           description:
             "Wheelchair-accessible shaftless home elevator with 15 sq ft footprint, up to 550 lb weight limit, and up to 19.5 ft travel.",
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "USD",
+            lowPrice: 38000,
+            highPrice: 54000,
+            offerCount: 2,
+            availability: "https://schema.org/InStock",
+            url: `${siteUrl}/trio-alta`,
+          },
         },
       },
     ],
