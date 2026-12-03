@@ -21,19 +21,19 @@ useSeoMeta({
 
 const heroLinks: ButtonProps[] = [
   {
-    label: "Get Pricing & Free Brochure",
+    label: "See 30-Second Price Estimate",
     size: "xl",
     color: "primary",
     trailingIcon: "i-lucide-arrow-right",
     to: "#price-estimator",
   },
   {
-    label: "Call 949.418.9517",
-    to: "tel:+19494189517",
+    label: "Book 15-Min Irvine Showroom Ride",
     size: "xl",
     color: "neutral",
     variant: "subtle",
-    icon: "i-lucide-phone",
+    icon: "i-lucide-building-2",
+    to: "/irvine-showroom",
   },
 ];
 
@@ -851,6 +851,12 @@ useHead({
       </div>
     </UPageSection>
 
+    <section class="pb-10 sm:pb-14">
+      <UContainer>
+        <SpecGuideCard />
+      </UContainer>
+    </section>
+
     <USeparator />
 
     <!-- Split-panel Free Consultation Section (101 Mobility + California Mobility inspired) -->
@@ -893,7 +899,7 @@ useHead({
           </div>
 
           <div class="border-default space-y-2 border-t pt-5 text-sm sm:pt-6">
-            <p class="text-highlighted font-semibold">Prefer to speak directly with Jeff Cullen?</p>
+            <p class="text-highlighted font-semibold">Prefer to call or text Jeff Cullen?</p>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
                 href="tel:+19494189517"
@@ -901,6 +907,13 @@ useHead({
               >
                 <UIcon name="i-lucide-phone" class="size-4" />
                 949.418.9517
+              </a>
+              <a
+                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20interested%20in%20a%20Stiltz%20home%20elevator%20and%20have%20a%20quick%20question."
+                class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
+              >
+                <UIcon name="i-lucide-message-square" class="size-4" />
+                Text Jeff
               </a>
               <a
                 href="mailto:Jeff@UpsideLifts.com"

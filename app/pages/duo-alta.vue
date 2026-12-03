@@ -234,10 +234,16 @@ useHead({
 
     <USeparator />
 
+    <section class="py-10 sm:py-14">
+      <UContainer>
+        <SpecGuideCard />
+      </UContainer>
+    </section>
+
     <UPageSection>
       <UPageCTA
         title="See the Stiltz Duo Alta in person at our Irvine showroom"
-        description="Call Jeff Cullen at 949.418.9517 or request a free, no-obligation in-home survey anywhere in Orange County."
+        description="Book a zero-pressure 15-minute test ride at our Irvine showroom, text Jeff a photo of your staircase, or request a free in-home survey."
         variant="subtle"
         :links="[
           {
@@ -249,12 +255,16 @@ useHead({
             onClick: () => openConsultation({ product: 'Stiltz Duo Alta (Compact 2-Person)' }),
           },
           {
-            label: 'Call 949.418.9517',
-            to: 'tel:+19494189517',
+            label: 'Book 15-Min Showroom Ride',
             color: 'neutral',
             variant: 'subtle',
             size: 'xl',
-            icon: 'i-lucide-phone',
+            icon: 'i-lucide-building-2',
+            onClick: () =>
+              openConsultation({
+                product: 'Stiltz Duo Alta (Compact 2-Person)',
+                contactMethod: 'Irvine Showroom Appointment',
+              }),
           },
         ]"
       />

@@ -207,6 +207,12 @@ useHead({
       </div>
     </UPageSection>
 
+    <section class="pb-12 sm:pb-16">
+      <UContainer>
+        <SpecGuideCard />
+      </UContainer>
+    </section>
+
     <USeparator />
 
     <UPageSection id="quote">
@@ -233,14 +239,23 @@ useHead({
             </p>
           </div>
           <div class="border-default space-y-2 border-t pt-5 text-sm">
-            <p class="text-highlighted font-semibold">Call Jeff Cullen directly:</p>
-            <a
-              href="tel:+19494189517"
-              class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
-            >
-              <UIcon name="i-lucide-phone" class="size-4" />
-              949.418.9517
-            </a>
+            <p class="text-highlighted font-semibold">Call or text Jeff Cullen directly:</p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a
+                href="tel:+19494189517"
+                class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
+              >
+                <UIcon name="i-lucide-phone" class="size-4" />
+                949.418.9517
+              </a>
+              <a
+                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20looking%20at%20Stiltz%20pricing%20and%20have%20a%20question%20about%20my%20home."
+                class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
+              >
+                <UIcon name="i-lucide-message-square" class="size-4" />
+                Text Jeff a Photo
+              </a>
+            </div>
             <p class="text-muted text-xs">
               Irvine Showroom: 17155 Von Karman Ave #101, Irvine, CA 92614 · License #1164819
             </p>

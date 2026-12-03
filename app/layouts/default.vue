@@ -28,6 +28,9 @@ function handleStickyQuote() {
   openConsultation();
 }
 
+const smsHref =
+  "sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20interested%20in%20a%20Stiltz%20home%20elevator%20and%20have%20a%20quick%20question.";
+
 const navItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Models",
@@ -76,16 +79,42 @@ const navItems = computed<NavigationMenuItem[]>(() => [
     active: route.path === "/cost",
   },
   {
-    label: "Orange County",
+    label: "Service Areas",
     icon: "i-lucide-map-pin",
     to: "/orange-county",
-    active: route.path === "/orange-county",
+    active:
+      route.path === "/orange-county" ||
+      route.path === "/los-angeles" ||
+      route.path === "/san-diego",
+    children: [
+      {
+        label: "Orange County",
+        description: "Irvine, Newport Beach, Laguna Woods, Mission Viejo & all OC.",
+        icon: "i-lucide-map-pin",
+        to: "/orange-county",
+        active: route.path === "/orange-county",
+      },
+      {
+        label: "Los Angeles",
+        description: "Beverly Hills, Santa Monica, Pasadena, Palos Verdes & South Bay.",
+        icon: "i-lucide-map-pin",
+        to: "/los-angeles",
+        active: route.path === "/los-angeles",
+      },
+      {
+        label: "San Diego",
+        description: "La Jolla, Del Mar, Rancho Santa Fe, Carlsbad & North County.",
+        icon: "i-lucide-map-pin",
+        to: "/san-diego",
+        active: route.path === "/san-diego",
+      },
+    ],
   },
   {
     label: "Showroom",
     icon: "i-lucide-building-2",
-    to: "/#showroom",
-    active: false,
+    to: "/irvine-showroom",
+    active: route.path === "/irvine-showroom",
   },
   {
     label: "FAQ",
@@ -103,15 +132,16 @@ const footerColumns: FooterColumn[] = [
       { label: "Stiltz Trio Alta", to: "/trio-alta", active: false },
       { label: "Duo Alta vs. Trio Alta", to: "/duo-alta-vs-trio-alta", active: false },
       { label: "Stiltz vs. Stairlift", to: "/stiltz-vs-stairlift", active: false },
-      { label: "OC Pricing Guide", to: "/cost", active: false },
+      { label: "SoCal Pricing Guide", to: "/cost", active: false },
     ],
   },
   {
-    label: "Local Service",
+    label: "Southern California",
     children: [
-      { label: "Orange County Service Area", to: "/orange-county", active: false },
-      { label: "Irvine Showroom", to: "/#showroom", active: false },
-      { label: "Free Consultation", to: "/#consultation", active: false },
+      { label: "Orange County", to: "/orange-county", active: false },
+      { label: "Los Angeles County", to: "/los-angeles", active: false },
+      { label: "San Diego County", to: "/san-diego", active: false },
+      { label: "Irvine Showroom Test Ride", to: "/irvine-showroom", active: false },
       { label: "Privacy Policy & SMS Terms", to: "/privacy", active: false },
     ],
   },
@@ -119,6 +149,7 @@ const footerColumns: FooterColumn[] = [
     label: "Contact Jeff Cullen",
     children: [
       { label: "Call 949.418.9517", to: "tel:+19494189517", active: false },
+      { label: "Text Jeff · 949.418.9517", to: smsHref, active: false },
       { label: "Jeff@UpsideLifts.com", to: "mailto:Jeff@UpsideLifts.com", active: false },
       {
         label: "17155 Von Karman Ave #101, Irvine, CA",
@@ -126,7 +157,7 @@ const footerColumns: FooterColumn[] = [
         target: "_blank",
         active: false,
       },
-      { label: "Veteran Special", to: "/#showroom", active: false },
+      { label: "Veteran Special", to: "/irvine-showroom", active: false },
     ],
   },
 ];
@@ -278,24 +309,36 @@ const footerColumns: FooterColumn[] = [
 
   <!-- Sticky Mobile Bottom Bar (80% of Paid Search visitors are on mobile) -->
   <div
-    class="border-default bg-default/95 fixed inset-x-0 bottom-0 z-40 border-t px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden"
+    class="border-default bg-default/95 fixed inset-x-0 bottom-0 z-40 border-t px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden"
   >
-    <div class="mx-auto grid max-w-lg grid-cols-2 gap-2.5">
+    <div class="mx-auto grid max-w-lg grid-cols-12 gap-2">
       <UButton
-        label="949.418.9517"
+        label="Call"
         icon="i-lucide-phone"
         color="neutral"
         variant="outline"
         size="lg"
         to="tel:+19494189517"
+        class="col-span-3 justify-center"
         block
       />
       <UButton
-        label="Get Free Quote"
+        label="Text Jeff"
+        icon="i-lucide-message-square"
+        color="neutral"
+        variant="subtle"
+        size="lg"
+        :to="smsHref"
+        class="col-span-4 justify-center"
+        block
+      />
+      <UButton
+        label="Free Quote"
         trailing-icon="i-lucide-arrow-right"
         color="primary"
         variant="solid"
         size="lg"
+        class="col-span-5 justify-center"
         block
         @click="handleStickyQuote"
       />

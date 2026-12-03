@@ -6,20 +6,22 @@ import {
   consultationSchema,
   type ConsultationInput,
 } from "~~/shared/schemas/consultation";
-import type { LiftInterest } from "~/composables/useConsultationModal";
+import type { ContactMethod, LiftInterest } from "~/composables/useConsultationModal";
 
 const props = withDefaults(
   defineProps<{
     initialProduct?: LiftInterest;
+    initialContactMethod?: ContactMethod;
     initialVeteranSpecial?: boolean;
     compact?: boolean;
     submitLabel?: string;
   }>(),
   {
     initialProduct: "Not Sure Yet — Help Me Choose",
+    initialContactMethod: "Phone Call",
     initialVeteranSpecial: false,
     compact: false,
-    submitLabel: "Get Your Free Consultation",
+    submitLabel: "Get My Free Estimate",
   },
 );
 
@@ -32,6 +34,7 @@ const { trackEvent } = useAnalytics();
 const loading = ref(false);
 const submitted = ref(false);
 const errorMessage = ref("");
+const showDetails = ref(Boolean(props.initialVeteranSpecial));
 
 const state = reactive<ConsultationInput>({
   firstName: "",
@@ -39,7 +42,7 @@ const state = reactive<ConsultationInput>({
   phone: "",
   zipCode: "",
   email: "",
-  contactMethod: "Phone Call",
+  contactMethod: props.initialContactMethod,
   productInterest: props.initialProduct,
   comments: "",
   veteranSpecial: props.initialVeteranSpecial,
@@ -55,16 +58,62 @@ watch(
 );
 
 watch(
-  () => props.initialVeteranSpecial,
+  () => props.initialContactMethod,
   (val) => {
-    state.veteranSpecial = Boolean(val);
+    if (val) state.contactMethod = val;
   },
 );
 
+watch(
+  () => props.initialVeteranSpecial,
+  (val) => {
+    state.veteranSpecial = Boolean(val);
+    if (val) showDetails.value = true;
+  },
+);
+
+const quickModes: {
+  label: string;
+  shortLabel: string;
+  value: ContactMethod;
+  icon: string;
+}[] = [
+  {
+    label: "Free Home Survey",
+    shortLabel: "Home Survey",
+    value: "Phone Call",
+    icon: "i-lucide-home",
+  },
+  {
+    label: "15-Min Showroom Ride",
+    shortLabel: "Showroom Ride",
+    value: "Irvine Showroom Appointment",
+    icon: "i-lucide-building-2",
+  },
+  {
+    label: "Text Me Pricing",
+    shortLabel: "Text Pricing",
+    value: "Text Message",
+    icon: "i-lucide-message-square",
+  },
+];
+
 const contactMethodItems = [...CONTACT_METHODS];
-const productInterestItems = [...LIFT_INTERESTS];
+const productInterestItems = LIFT_INTERESTS.filter(
+  (item) => item !== "2026 Stiltz Spec & Pricing Guide",
+);
 
 const submittedSummary = ref<{ firstName: string; contactMethod: string } | null>(null);
+
+const smsHref =
+  "sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20interested%20in%20a%20Stiltz%20home%20elevator%20and%20have%20a%20quick%20question.";
+
+function selectQuickMode(mode: ContactMethod) {
+  state.contactMethod = mode;
+  if (mode === "Text Message") {
+    state.smsOptIn = true;
+  }
+}
 
 async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
   loading.value = true;
@@ -78,7 +127,7 @@ async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
 
     submittedSummary.value = {
       firstName: event.data.firstName,
-      contactMethod: event.data.contactMethod,
+      contactMethod: event.data.contactMethod ?? "Phone Call",
     };
     submitted.value = true;
 
@@ -87,10 +136,11 @@ async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
       contact_method: event.data.contactMethod,
       veteran_special: Boolean(event.data.veteranSpecial),
       zip_code: event.data.zipCode,
+      form_mode: showDetails.value ? "detailed" : "express",
     });
 
     toast.add({
-      title: "Consultation request received",
+      title: "Request received",
       description: "Jeff Cullen will be in touch shortly.",
       icon: "i-lucide-check-circle",
       color: "primary",
@@ -102,7 +152,7 @@ async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
     errorMessage.value =
       fetchErr?.data?.message ||
       fetchErr?.statusMessage ||
-      "We couldn't send your request right now. Please call Jeff directly at 949.418.9517.";
+      "We couldn't send your request right now. Please call or text Jeff directly at 949.418.9517.";
   } finally {
     loading.value = false;
   }
@@ -114,7 +164,7 @@ function resetForm() {
   state.phone = "";
   state.zipCode = "";
   state.email = "";
-  state.contactMethod = "Phone Call";
+  state.contactMethod = props.initialContactMethod;
   state.productInterest = props.initialProduct;
   state.comments = "";
   state.veteranSpecial = props.initialVeteranSpecial;
@@ -138,8 +188,7 @@ function resetForm() {
         Thank you, {{ submittedSummary.firstName }}!
       </h3>
       <p class="text-muted mx-auto max-w-md text-sm leading-relaxed">
-        Your free consultation request has been sent directly to Jeff Cullen at Upside Home Lifts.
-        We'll follow up via
+        Your request has been sent directly to Jeff Cullen at Upside Home Lifts. We'll follow up via
         <span class="text-highlighted font-medium">{{ submittedSummary.contactMethod }}</span>
         shortly.
       </p>
@@ -147,11 +196,18 @@ function resetForm() {
 
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
       <UButton
-        label="Call 949.418.9517 Now"
+        label="Call 949.418.9517"
         icon="i-lucide-phone"
         color="primary"
         variant="solid"
         to="tel:+19494189517"
+      />
+      <UButton
+        label="Text Jeff a Photo"
+        icon="i-lucide-message-square"
+        color="neutral"
+        variant="subtle"
+        :to="smsHref"
       />
       <UButton
         label="Submit Another Request"
@@ -183,30 +239,44 @@ function resetForm() {
       <input id="website-hp" v-model="state.website" type="text" tabindex="-1" autocomplete="off" />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
-      <UFormField label="First Name" name="firstName" required>
-        <UInput
-          v-model="state.firstName"
-          placeholder="First name"
-          autocomplete="given-name"
-          size="lg"
-          class="w-full"
-        />
-      </UFormField>
-
-      <UFormField label="Last Name" name="lastName" required>
-        <UInput
-          v-model="state.lastName"
-          placeholder="Last name"
-          autocomplete="family-name"
-          size="lg"
-          class="w-full"
-        />
-      </UFormField>
+    <!-- Quick 1-Tap Visit / Contact Mode Pills -->
+    <div class="space-y-1.5">
+      <p class="text-highlighted text-xs font-semibold tracking-wide uppercase">
+        How can Jeff help?
+      </p>
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          v-for="mode in quickModes"
+          :key="mode.value"
+          type="button"
+          class="flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold transition sm:flex-row sm:gap-1.5 sm:px-3"
+          :class="
+            state.contactMethod === mode.value
+              ? 'border-primary bg-primary-50/80 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300 shadow-xs'
+              : 'border-default bg-default text-muted hover:border-primary/40 hover:text-highlighted'
+          "
+          @click="selectQuickMode(mode.value)"
+        >
+          <UIcon :name="mode.icon" class="size-4 shrink-0" />
+          <span class="sm:hidden">{{ mode.shortLabel }}</span>
+          <span class="hidden sm:inline">{{ mode.label }}</span>
+        </button>
+      </div>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
-      <UFormField label="Phone" name="phone" required>
+    <!-- Express 3-Field Core -->
+    <UFormField label="Your Name" name="firstName" required>
+      <UInput
+        v-model="state.firstName"
+        placeholder="First & last name"
+        autocomplete="name"
+        size="lg"
+        class="w-full"
+      />
+    </UFormField>
+
+    <div class="grid gap-3.5 sm:grid-cols-2">
+      <UFormField label="Phone Number" name="phone" required>
         <UInput
           v-model="state.phone"
           type="tel"
@@ -217,7 +287,7 @@ function resetForm() {
         />
       </UFormField>
 
-      <UFormField label="ZIP Code for Installation" name="zipCode" required>
+      <UFormField label="Installation ZIP Code" name="zipCode" required>
         <UInput
           v-model="state.zipCode"
           placeholder="92614"
@@ -229,70 +299,97 @@ function resetForm() {
       </UFormField>
     </div>
 
-    <UFormField label="Email" name="email" required>
-      <UInput
-        v-model="state.email"
-        type="email"
-        placeholder="you@example.com"
-        autocomplete="email"
-        size="lg"
-        class="w-full"
-      />
-    </UFormField>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <UFormField label="How would you like to be connected?" name="contactMethod" required>
-        <USelect
-          v-model="state.contactMethod"
-          :items="contactMethodItems"
-          size="lg"
-          class="w-full"
+    <!-- Optional Details Toggle -->
+    <div class="pt-0.5">
+      <button
+        type="button"
+        class="text-muted hover:text-highlighted inline-flex items-center gap-1.5 text-xs font-medium transition"
+        @click="showDetails = !showDetails"
+      >
+        <UIcon
+          :name="showDetails ? 'i-lucide-chevron-up' : 'i-lucide-plus-circle'"
+          class="text-primary size-4"
         />
-      </UFormField>
-
-      <UFormField label="Stiltz model you're interested in" name="productInterest" required>
-        <USelect
-          v-model="state.productInterest"
-          :items="productInterestItems"
-          size="lg"
-          class="w-full"
-        />
-      </UFormField>
+        {{
+          showDetails
+            ? "Hide optional details"
+            : "Add email, model preference, Veteran Special, or notes (optional)"
+        }}
+      </button>
     </div>
 
-    <UFormField label="Questions or project details (optional)" name="comments">
-      <UTextarea
-        v-model="state.comments"
-        :rows="compact ? 3 : 4"
-        placeholder="Tell us about your home (existing home retrofit, remodel, new build, showroom visit, etc.)"
-        class="w-full"
-      />
-    </UFormField>
+    <div v-if="showDetails" class="border-default space-y-4 rounded-xl border p-4">
+      <UFormField label="Email (optional)" name="email">
+        <UInput
+          v-model="state.email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
 
-    <div class="space-y-2.5 pt-1">
-      <UCheckbox
-        v-model="state.veteranSpecial"
-        label="Tell me about the Veteran Special"
-        name="veteranSpecial"
-      />
-      <UCheckbox
-        v-model="state.smsOptIn"
-        label="Okay to text me updates regarding my consultation"
-        name="smsOptIn"
-      >
-        <template #description>
-          Optional. Message &amp; data rates may apply. Reply STOP anytime to opt out. See our
-          <NuxtLink to="/privacy" class="text-primary underline underline-offset-2">
-            Privacy Policy &amp; SMS Terms
-          </NuxtLink>
-          .
-        </template>
-      </UCheckbox>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <UFormField label="Preferred Contact Method" name="contactMethod">
+          <USelect
+            v-model="state.contactMethod"
+            :items="contactMethodItems"
+            size="lg"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Stiltz Model Interest" name="productInterest">
+          <USelect
+            v-model="state.productInterest"
+            :items="productInterestItems"
+            size="lg"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <UFormField label="Questions or project notes (optional)" name="comments">
+        <UTextarea
+          v-model="state.comments"
+          :rows="compact ? 2 : 3"
+          placeholder="Existing home retrofit, remodel, new build, preferred showroom day..."
+          class="w-full"
+        />
+      </UFormField>
+
+      <div class="space-y-2.5">
+        <UCheckbox
+          v-model="state.veteranSpecial"
+          label="Tell me about the Veteran Special"
+          name="veteranSpecial"
+        />
+        <UCheckbox
+          v-model="state.smsOptIn"
+          label="Okay to text me updates regarding my consultation"
+          name="smsOptIn"
+        >
+          <template #description>
+            Optional. Message &amp; data rates may apply. Reply STOP anytime. See
+            <NuxtLink to="/privacy" class="text-primary underline underline-offset-2">
+              Privacy &amp; SMS Terms
+            </NuxtLink>
+            .
+          </template>
+        </UCheckbox>
+      </div>
     </div>
 
     <UButton
       type="submit"
-      :label="submitLabel"
+      :label="
+        state.contactMethod === 'Irvine Showroom Appointment'
+          ? 'Book My 15-Min Showroom Ride'
+          : state.contactMethod === 'Text Message'
+            ? 'Text Me Pricing & Info'
+            : submitLabel
+      "
       :loading="loading"
       color="primary"
       variant="solid"
@@ -300,5 +397,21 @@ function resetForm() {
       trailing-icon="i-lucide-arrow-right"
       block
     />
+
+    <div
+      class="text-muted flex flex-wrap items-center justify-between gap-2 pt-1 text-xs"
+    >
+      <span class="inline-flex items-center gap-1">
+        <UIcon name="i-lucide-shield-check" class="text-primary size-3.5" />
+        No obligation · Direct to local owner Jeff Cullen
+      </span>
+      <a
+        :href="smsHref"
+        class="text-primary inline-flex items-center gap-1 font-semibold hover:underline"
+      >
+        <UIcon name="i-lucide-message-square" class="size-3.5" />
+        Or text Jeff a staircase photo
+      </a>
+    </div>
   </UForm>
 </template>

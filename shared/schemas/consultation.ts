@@ -11,29 +11,54 @@ export const LIFT_INTERESTS = [
   "Stiltz Duo Alta (Compact 2-Person)",
   "Stiltz Trio Alta (Wheelchair Accessible)",
   "Not Sure Yet — Help Me Choose",
+  "2026 Stiltz Spec & Pricing Guide",
 ] as const;
 
-export const consultationSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required").max(80),
-  lastName: z.string().trim().min(1, "Last name is required").max(80),
-  phone: z
-    .string()
-    .trim()
-    .min(7, "Please enter a valid phone number")
-    .max(30)
-    .regex(/^[0-9+().\-\s]+$/, "Please enter a valid phone number"),
-  zipCode: z
-    .string()
-    .trim()
-    .regex(/^\d{5}(-\d{4})?$/, "Please enter a valid 5-digit ZIP code"),
-  email: z.email("Please enter a valid email address").max(160),
-  contactMethod: z.enum(CONTACT_METHODS),
-  productInterest: z.enum(LIFT_INTERESTS),
-  comments: z.string().trim().max(2000).optional().default(""),
-  veteranSpecial: z.boolean().optional().default(false),
-  smsOptIn: z.boolean().optional().default(false),
-  website: z.string().max(200).optional().default(""),
-});
+export type ContactMethod = (typeof CONTACT_METHODS)[number];
+export type LiftInterest = (typeof LIFT_INTERESTS)[number];
+
+const optionalPhoneSchema = z
+  .string()
+  .trim()
+  .max(30)
+  .refine((val) => val === "" || (val.length >= 7 && /^[0-9+().\-\s]+$/.test(val)), {
+    message: "Please enter a valid phone number",
+  });
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .max(160)
+  .refine((val) => val === "" || z.email().safeParse(val).success, {
+    message: "Please enter a valid email address",
+  });
+
+export const consultationSchema = z
+  .object({
+    firstName: z.string().trim().min(1, "Name is required").max(80),
+    lastName: z.string().trim().max(80).optional().default(""),
+    phone: optionalPhoneSchema.optional().default(""),
+    zipCode: z
+      .string()
+      .trim()
+      .regex(/^\d{5}(-\d{4})?$/, "Please enter a valid 5-digit ZIP code"),
+    email: optionalEmailSchema.optional().default(""),
+    contactMethod: z.enum(CONTACT_METHODS).optional().default("Phone Call"),
+    productInterest: z.enum(LIFT_INTERESTS).optional().default("Not Sure Yet — Help Me Choose"),
+    comments: z.string().trim().max(2000).optional().default(""),
+    veteranSpecial: z.boolean().optional().default(false),
+    smsOptIn: z.boolean().optional().default(false),
+    website: z.string().max(200).optional().default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.phone && !data.email) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["phone"],
+        message: "Please enter a phone number or email address",
+      });
+    }
+  });
 
 export type ConsultationInput = z.input<typeof consultationSchema>;
 export type ConsultationPayload = z.output<typeof consultationSchema>;

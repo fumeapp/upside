@@ -19,12 +19,12 @@ const heroLinks: ButtonProps[] = [
     onClick: () => openConsultation(),
   },
   {
-    label: "Call 949.418.9517",
-    to: "tel:+19494189517",
+    label: "Book 15-Min Irvine Showroom Ride",
+    to: "/irvine-showroom",
     size: "xl",
     color: "neutral",
     variant: "subtle",
-    icon: "i-lucide-phone",
+    icon: "i-lucide-building-2",
   },
 ];
 
@@ -132,6 +132,12 @@ const ocRegions = [
       </div>
     </UPageSection>
 
+    <section class="pb-12 sm:pb-16">
+      <UContainer>
+        <SpecGuideCard />
+      </UContainer>
+    </section>
+
     <USeparator />
 
     <UPageSection id="consultation">
@@ -163,13 +169,22 @@ const ocRegions = [
             </div>
           </div>
           <div class="border-default space-y-2 border-t pt-5 text-sm">
-            <a
-              href="tel:+19494189517"
-              class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
-            >
-              <UIcon name="i-lucide-phone" class="size-4" />
-              949.418.9517
-            </a>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a
+                href="tel:+19494189517"
+                class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
+              >
+                <UIcon name="i-lucide-phone" class="size-4" />
+                949.418.9517
+              </a>
+              <a
+                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20in%20Orange%20County%20and%20interested%20in%20a%20Stiltz%20home%20elevator."
+                class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
+              >
+                <UIcon name="i-lucide-message-square" class="size-4" />
+                Text Jeff
+              </a>
+            </div>
             <p class="text-muted text-xs">
               17155 Von Karman Ave #101, Irvine, CA 92614 · License #1164819
             </p>

@@ -1,18 +1,23 @@
 <script setup lang="ts">
-const { open, selectedProduct, preselectVeteranSpecial } = useConsultationModal();
+const { open, selectedProduct, selectedContactMethod, preselectVeteranSpecial } =
+  useConsultationModal();
 
 const trustChecks = [
-  "Free in-home assessment",
-  "Irvine showroom test ride",
-  "Full Stiltz warranty",
+  "30-second request",
+  "15-min Irvine showroom ride",
+  "Free in-home survey",
 ];
 </script>
 
 <template>
   <UModal
     v-model:open="open"
-    title="Get Your Free Consultation"
-    description="No obligation. Speak directly with Jeff Cullen, Owner of Upside Home Lifts in Orange County."
+    :title="
+      selectedContactMethod === 'Irvine Showroom Appointment'
+        ? 'Book a 15-Min Irvine Showroom Ride'
+        : 'Get Your Free Estimate & Home Fit Check'
+    "
+    description="Zero pressure. Speak or text directly with Jeff Cullen, Owner of Upside Home Lifts in Irvine."
     :ui="{
       content: 'w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[90dvh]',
       header: 'p-4 sm:px-6 sm:py-5',
@@ -36,9 +41,10 @@ const trustChecks = [
 
         <ConsultationForm
           :initial-product="selectedProduct"
+          :initial-contact-method="selectedContactMethod"
           :initial-veteran-special="preselectVeteranSpecial"
           compact
-          submit-label="Get Your Free Estimate"
+          submit-label="Get My Free Estimate"
         />
       </div>
     </template>

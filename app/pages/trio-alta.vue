@@ -236,10 +236,16 @@ useHead({
 
     <USeparator />
 
+    <section class="py-10 sm:py-14">
+      <UContainer>
+        <SpecGuideCard />
+      </UContainer>
+    </section>
+
     <UPageSection>
       <UPageCTA
         title="Ready to plan a Stiltz Trio Alta for your home?"
-        description="Book a free in-home assessment with Jeff Cullen or test-ride a working Stiltz Homelift at our Irvine showroom."
+        description="Book a zero-pressure 15-minute test ride at our Irvine showroom, or schedule a complimentary in-home assessment with Jeff Cullen."
         variant="subtle"
         :links="[
           {
@@ -251,12 +257,16 @@ useHead({
             onClick: () => openConsultation({ product: 'Stiltz Trio Alta (Wheelchair Accessible)' }),
           },
           {
-            label: 'Call 949.418.9517',
-            to: 'tel:+19494189517',
+            label: 'Book 15-Min Showroom Ride',
             color: 'neutral',
             variant: 'subtle',
             size: 'xl',
-            icon: 'i-lucide-phone',
+            icon: 'i-lucide-building-2',
+            onClick: () =>
+              openConsultation({
+                product: 'Stiltz Trio Alta (Wheelchair Accessible)',
+                contactMethod: 'Irvine Showroom Appointment',
+              }),
           },
         ]"
       />

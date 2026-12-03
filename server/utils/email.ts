@@ -21,9 +21,24 @@ export interface SendEmailBinding {
 }
 
 export const buildConsultationEmail = (payload: ConsultationPayload) => {
-  const fullName = `${payload.firstName} ${payload.lastName}`;
-  const subject = `New Consultation Request: ${fullName} (${payload.zipCode}) — ${payload.productInterest}`;
+  const fullName = [payload.firstName, payload.lastName].filter(Boolean).join(" ");
+  const isSpecGuide = payload.productInterest === "2026 Stiltz Spec & Pricing Guide";
+  const isShowroom = payload.contactMethod === "Irvine Showroom Appointment";
+  const leadLabel = isSpecGuide
+    ? "Spec & Pricing Guide Download"
+    : isShowroom
+      ? "Irvine Showroom Ride Request"
+      : "Consultation Request";
+  const subject = `New ${leadLabel}: ${fullName} (${payload.zipCode}) — ${payload.productInterest}`;
   const phoneDigits = payload.phone.replace(/[^\d+]/g, "");
+
+  const phoneCellHtml = payload.phone
+    ? `<a href="tel:${escapeHtml(phoneDigits)}" style="color: #4c6620; font-weight: 600; text-decoration: none;">${escapeHtml(payload.phone)}</a>`
+    : `<span style="color: #6d7a85; font-style: italic;">Not provided</span>`;
+
+  const emailCellHtml = payload.email
+    ? `<a href="mailto:${escapeHtml(payload.email)}" style="color: #4c6620; font-weight: 600; text-decoration: none;">${escapeHtml(payload.email)}</a>`
+    : `<span style="color: #6d7a85; font-style: italic;">Not provided</span>`;
 
   const notesHtml = payload.comments
     ? `<p style="margin: 0; white-space: pre-wrap; color: #2b3238; line-height: 1.6;">${escapeHtml(payload.comments)}</p>`
@@ -36,7 +51,7 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
           Upside Home Lifts · New Website Lead
         </p>
         <h1 style="margin: 6px 0 0; font-size: 20px; font-weight: 700;">
-          Free Consultation Request from ${escapeHtml(fullName)}
+          ${escapeHtml(leadLabel)} from ${escapeHtml(fullName)}
         </h1>
       </div>
 
@@ -49,13 +64,13 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
           <tr>
             <td style="padding: 8px 0; color: #5a6670; border-bottom: 1px solid #eceff1;">Phone</td>
             <td style="padding: 8px 0; border-bottom: 1px solid #eceff1;">
-              <a href="tel:${escapeHtml(phoneDigits)}" style="color: #4c6620; font-weight: 600; text-decoration: none;">${escapeHtml(payload.phone)}</a>
+              ${phoneCellHtml}
             </td>
           </tr>
           <tr>
             <td style="padding: 8px 0; color: #5a6670; border-bottom: 1px solid #eceff1;">Email</td>
             <td style="padding: 8px 0; border-bottom: 1px solid #eceff1;">
-              <a href="mailto:${escapeHtml(payload.email)}" style="color: #4c6620; font-weight: 600; text-decoration: none;">${escapeHtml(payload.email)}</a>
+              ${emailCellHtml}
             </td>
           </tr>
           <tr>
@@ -95,10 +110,10 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
   `.trim();
 
   const text = [
-    `New Consultation Request — Upside Home Lifts`,
+    `New ${leadLabel} — Upside Home Lifts`,
     `Name: ${fullName}`,
-    `Phone: ${payload.phone}`,
-    `Email: ${payload.email}`,
+    `Phone: ${payload.phone || "(not provided)"}`,
+    `Email: ${payload.email || "(not provided)"}`,
     `Installation ZIP: ${payload.zipCode}`,
     `Preferred Contact: ${payload.contactMethod}`,
     `Model Interest: ${payload.productInterest}`,
@@ -134,7 +149,7 @@ export const sendConsultationEmail = async (
   await cloudflare.env.SEND_EMAIL.send({
     from: config.from,
     to: config.to,
-    replyTo: payload.email,
+    ...(payload.email ? { replyTo: payload.email } : {}),
     subject,
     html,
     text,

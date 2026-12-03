@@ -39,6 +39,45 @@ describe("consultationSchema", () => {
       expect(paths).toContain("email");
     }
   });
+
+  it("accepts a 3-field express phone submission without last name or email", () => {
+    const result = consultationSchema.safeParse({
+      firstName: "David",
+      phone: "949-555-8811",
+      zipCode: "92660",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.firstName).toBe("David");
+      expect(result.data.lastName).toBe("");
+      expect(result.data.contactMethod).toBe("Phone Call");
+      const email = buildConsultationEmail(result.data);
+      expect(email.subject).toContain("David (92660)");
+    }
+  });
+
+  it("accepts a spec-guide email submission without phone", () => {
+    const result = consultationSchema.safeParse({
+      firstName: "Maria",
+      email: "maria@example.com",
+      zipCode: "90210",
+      contactMethod: "Email",
+      productInterest: "2026 Stiltz Spec & Pricing Guide",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      const email = buildConsultationEmail(result.data);
+      expect(email.subject).toContain("Spec & Pricing Guide Download: Maria (90210)");
+    }
+  });
+
+  it("rejects when neither phone nor email is provided", () => {
+    const result = consultationSchema.safeParse({
+      firstName: "NoContact",
+      zipCode: "92614",
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("consultation email builder & delivery", () => {
