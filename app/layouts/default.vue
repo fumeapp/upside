@@ -48,7 +48,7 @@ const navItems = computed<NavigationMenuItem[]>(() => [
       },
       {
         label: "Stiltz Trio Alta",
-        description: "Wheelchair-accessible & Thru-Car · 15 sq ft · up to 19.5 ft travel.",
+        description: "Wheelchair-accessible & Thru-Car · 15 sq ft · three-story travel.",
         icon: "i-lucide-accessibility",
         to: "/trio-alta",
         active: route.path === "/trio-alta",

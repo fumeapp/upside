@@ -36,7 +36,7 @@ const costDrivers: PageFeatureProps[] = [
   {
     title: "Floor-to-Floor Travel & Ceiling Height",
     description:
-      "Standard two-story installations (up to 14 ft for Duo Alta, up to 19.5 ft for Trio Alta) and optional 4″ reduced-height cabs are tailored to your home's exact dimensions.",
+      "Two-story installations (up to 14 ft for Duo Alta) and three-story travel configurations (Trio Alta) plus optional 4″ reduced-height cabs are tailored to your home's exact dimensions.",
     icon: "i-lucide-arrow-up-down",
   },
   {

@@ -7,7 +7,7 @@ useSeoMeta({
   title: "Stiltz Duo Alta vs. Trio Alta — Side-by-Side Comparison",
   ogTitle: "Stiltz Duo Alta vs. Trio Alta: Which Home Elevator Fits Your Home?",
   description:
-    "Compare Stiltz Duo Alta (8.5 sq ft, 375 lb, 14 ft max travel) vs. Stiltz Trio Alta (15 sq ft, up to 550 lb*, 19.5 ft max travel, wheelchair & Thru-Car) with official footprint diagrams.",
+    "Compare Stiltz Duo Alta (8.5 sq ft, 375 lb, 14 ft max travel) vs. Stiltz Trio Alta (15 sq ft, up to 550 lb*, three-story travel, wheelchair & Thru-Car) with official footprint diagrams.",
 });
 
 const heroLinks: ButtonProps[] = [
@@ -46,7 +46,7 @@ const rows: ComparisonRow[] = [
   { spec: "Internal Cabin", duo: "26 1/2″ deep × 30 11/16″ wide", trio: "45 3/16″ deep × 30 7/16″ wide" },
   { spec: "Entrance Width", duo: "23 1/8″ (587 mm)", trio: "31 1/2″ (800 mm) zero-threshold" },
   { spec: "Weight Limit", duo: "375 lbs / 170 kg", trio: "550 lbs / 250 kg* (500 lbs local code)" },
-  { spec: "Max Travel Height", duo: "Up to 14 ft", trio: "Up to 19.5 ft (high ceilings OK)" },
+  { spec: "Max Travel Height", duo: "Up to 14 ft", trio: "Three-story travel (high ceilings OK)" },
   { spec: "Min Upstairs Ceiling", duo: "93″ (2360 mm)", trio: "96″ (2438 mm)" },
   { spec: "Thru-Car (Dual Entry)", duo: "Standard single entry", trio: "Available (roll straight in & out)" },
   { spec: "Shaft / Pit / Hydraulics", duo: "None — self-supporting dual rails", trio: "None — self-supporting dual rails" },
@@ -63,7 +63,7 @@ const duoReasons = [
 const trioReasons = [
   "You want full-sized wheelchair or rollator accessibility now—or want maximum future-proofing.",
   "You want a Thru-Car configuration (enter from one side downstairs, exit the opposite side upstairs).",
-  "Your home has high ceilings or a double-height foyer requiring travel between 14 ft and 19.5 ft.",
+  "Your home has high ceilings, a double-height foyer, or needs three-story travel.",
   "You want room for up to 3 passengers, luggage, or heavier loads (up to 550 lbs / 500 lbs local code).",
 ];
 
@@ -84,7 +84,7 @@ const faqItems: AccordionItem[] = [
     label: "What if my floor-to-floor height is over 14 feet?",
     icon: "i-lucide-arrow-up-down",
     content:
-      "If your home's travel height exceeds 14 feet—common in Orange County homes with 10-foot+ ceilings or vaulted entries—the Stiltz Trio Alta supports travel up to 19.5 feet.",
+      "If your home's travel height exceeds 14 feet—common in Orange County homes with 10-foot+ ceilings, vaulted entries, or three-story layouts—the Stiltz Trio Alta supports three-story travel.",
   },
   {
     label: "What if my upstairs ceiling is slightly shorter than 93″ or 96″?",
@@ -163,7 +163,7 @@ useHead({
             <div class="space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-highlighted text-xl font-bold">Choose Stiltz Trio Alta if…</h2>
-                <UBadge label="15 sq ft · 19.5 ft max" color="secondary" variant="subtle" size="sm" />
+                <UBadge label="15 sq ft · Three-story travel" color="secondary" variant="subtle" size="sm" />
               </div>
               <div class="overflow-hidden rounded-lg">
                 <img

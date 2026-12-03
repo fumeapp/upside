@@ -7,7 +7,7 @@ useSeoMeta({
   title: "Stiltz Trio Alta Wheelchair Home Elevator in Orange County",
   ogTitle: "Stiltz Trio Alta — Wheelchair-Accessible Home Elevator | Upside Home Lifts",
   description:
-    "Explore the Stiltz Trio Alta and Trio Alta Thru-Car wheelchair-accessible home elevator in Orange County. 15 sq ft footprint, up to 550 lb limit*, up to 19.5 ft travel. Irvine showroom.",
+    "Explore the Stiltz Trio Alta and Trio Alta Thru-Car wheelchair-accessible home elevator in Orange County. 15 sq ft footprint, up to 550 lb limit*, three-story travel. Irvine showroom.",
   ogImage: "https://upsidelifts.com/images/home/trio-alta-studio.jpg",
 });
 
@@ -32,7 +32,7 @@ const heroLinks: ButtonProps[] = [
 const quickSpecs = [
   { label: "Footprint", value: "15 sq ft (50 3/8″ × 41 1/4″)" },
   { label: "Weight Limit", value: "550 lbs / 250 kg* (500 lbs per local code)" },
-  { label: "Max Travel Height", value: "Up to 19.5 ft (high ceilings OK)" },
+  { label: "Max Travel Height", value: "Three-story travel (high ceilings OK)" },
   { label: "Internal Cabin", value: "45 3/16″ deep × 30 7/16″ wide" },
   { label: "Entrance Width", value: "31 1/2″ (800 mm) zero-threshold" },
   { label: "Door Options", value: "Standard single entry or Thru-Car (dual entry)" },
@@ -55,7 +55,7 @@ const trioHighlights: PageFeatureProps[] = [
     icon: "i-lucide-arrow-left-right",
   },
   {
-    title: "Up to 19.5 Feet of Travel for High Ceilings",
+    title: "Three-Story Travel & High Ceilings",
     description:
       "Engineered for double-height Southern California living rooms, vaulted foyers, and high-ceiling custom residences.",
     icon: "i-lucide-arrow-up-down",
@@ -97,7 +97,7 @@ useHead({
         buildProductSchema({
           name: "Stiltz Trio Alta Home Elevator",
           description:
-            "Wheelchair-accessible shaftless residential home elevator with 15 sq ft footprint, up to 550 lb weight limit (500 lbs per local code), up to 19.5 ft travel, and optional Thru-Car entry.",
+            "Wheelchair-accessible shaftless residential home elevator with 15 sq ft footprint, up to 550 lb weight limit (500 lbs per local code), three-story travel, and optional Thru-Car entry.",
           image: "https://upsidelifts.com/images/home/trio-alta-studio.jpg",
           url: "https://upsidelifts.com/trio-alta",
           sku: "STILTZ-TRIO-ALTA",
@@ -119,7 +119,7 @@ useHead({
     <UPageHero
       headline="Stiltz Homelifts · Wheelchair-Accessible & Thru-Car Model"
       title="Stiltz Trio Alta"
-      description="Spacious, zero-threshold vertical mobility for up to three passengers or a full-size wheelchair—15 sq ft footprint, up to 19.5 ft travel, and optional Thru-Car entry."
+      description="Spacious, zero-threshold vertical mobility for up to three passengers or a full-size wheelchair—15 sq ft footprint, three-story travel, and optional Thru-Car entry."
       orientation="horizontal"
       :links="heroLinks"
       :ui="{
@@ -148,7 +148,7 @@ useHead({
           <div class="flex flex-wrap gap-2">
             <UBadge label="15 sq ft Footprint" color="secondary" variant="subtle" size="sm" />
             <UBadge label="Full Wheelchair Ready" color="primary" variant="subtle" size="sm" />
-            <UBadge label="Up to 19.5 ft Travel" color="neutral" variant="outline" size="sm" />
+            <UBadge label="Three-Story Travel" color="neutral" variant="outline" size="sm" />
             <UBadge label="Thru-Car Option" color="neutral" variant="outline" size="sm" />
           </div>
         </div>

@@ -84,7 +84,7 @@ const duoFaq: AccordionItem[] = [
     label: "Should I choose the Duo Alta or Trio Alta?",
     icon: "i-lucide-arrow-left-right",
     content:
-      "Choose the Duo Alta if you want the smallest footprint for 1–2 standing passengers (or a small folding seat/walker). If you want space for a full-size wheelchair, a Thru-Car pass-through door, or travel height above 14 ft (up to 19.5 ft), choose the Stiltz Trio Alta.",
+      "Choose the Duo Alta if you want the smallest footprint for 1–2 standing passengers (or a small folding seat/walker). If you want space for a full-size wheelchair, a Thru-Car pass-through door, or three-story travel, choose the Stiltz Trio Alta.",
   },
 ];
 

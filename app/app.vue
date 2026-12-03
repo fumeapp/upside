@@ -72,7 +72,7 @@ const localBusinessSchema = {
           image: `${siteUrl}/images/home/trio-alta-studio.jpg`,
           brand: { "@type": "Brand", name: "Stiltz" },
           description:
-            "Wheelchair-accessible shaftless home elevator with 15 sq ft footprint, up to 550 lb weight limit, and up to 19.5 ft travel.",
+            "Wheelchair-accessible shaftless home elevator with 15 sq ft footprint, up to 550 lb weight limit, and three-story travel.",
           offers: {
             "@type": "AggregateOffer",
             priceCurrency: "USD",

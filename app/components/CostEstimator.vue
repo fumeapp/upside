@@ -72,7 +72,7 @@ const modelOptions: {
 const projectOptions: { value: ProjectChoice; title: string; detail: string }[] = [
   {
     value: "retrofit",
-    title: "Existing 2-Story Home",
+    title: "Existing Home Retrofit",
     detail: "Retrofit with 1–2 day lift install",
   },
   {
@@ -112,7 +112,7 @@ const estimate = computed(() => {
       ? {
           range: "$38,000 – $50,000",
           label: "Stiltz Trio Alta · New Build / Remodel",
-          note: "Wheelchair-accessible 15 sq ft cabin (standard or Thru-Car). Up to 19.5 ft travel for high SoCal ceilings.",
+          note: "Wheelchair-accessible 15 sq ft cabin (standard or Thru-Car). Available with three-story travel for multi-level SoCal homes.",
         }
       : {
           range: "$40,000 – $54,000",
@@ -168,7 +168,7 @@ async function submitEstimateRequest() {
   const lastName = nameParts.slice(1).join(" ") || "-";
 
   const projectLabel =
-    projectType.value === "new-build" ? "New Build / Remodel" : "Existing 2-Story Retrofit";
+    projectType.value === "new-build" ? "New Build / Remodel" : "Existing Home Retrofit";
 
   loading.value = true;
   try {
