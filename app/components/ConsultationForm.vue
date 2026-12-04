@@ -91,10 +91,10 @@ const quickModes: {
     icon: "i-lucide-building-2",
   },
   {
-    label: "Text Me Pricing",
-    shortLabel: "Text Pricing",
-    value: "Text Message",
-    icon: "i-lucide-message-square",
+    label: "Email Me Pricing",
+    shortLabel: "Email Pricing",
+    value: "Email",
+    icon: "i-lucide-mail",
   },
 ];
 
@@ -105,13 +105,13 @@ const productInterestItems = LIFT_INTERESTS.filter(
 
 const submittedSummary = ref<{ firstName: string; contactMethod: string } | null>(null);
 
-const smsHref =
-  "sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20interested%20in%20a%20Stiltz%20home%20elevator%20and%20have%20a%20quick%20question.";
+const emailPhotoHref =
+  "mailto:Jeff@UpsideLifts.com?subject=Stiltz%20Home%20Elevator%20Question";
 
 function selectQuickMode(mode: ContactMethod) {
   state.contactMethod = mode;
-  if (mode === "Text Message") {
-    state.smsOptIn = true;
+  if (mode === "Email") {
+    showDetails.value = true;
   }
 }
 
@@ -152,7 +152,7 @@ async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
     errorMessage.value =
       fetchErr?.data?.message ||
       fetchErr?.statusMessage ||
-      "We couldn't send your request right now. Please call or text Jeff directly at 949.418.9517.";
+      "We couldn't send your request right now. Please call Jeff directly at 949.418.9517.";
   } finally {
     loading.value = false;
   }
@@ -203,11 +203,11 @@ function resetForm() {
         to="tel:+19494189517"
       />
       <UButton
-        label="Text Jeff a Photo"
-        icon="i-lucide-message-square"
+        label="Email Jeff a Photo"
+        icon="i-lucide-mail"
         color="neutral"
         variant="subtle"
-        :to="smsHref"
+        :to="emailPhotoHref"
       />
       <UButton
         label="Submit Another Request"
@@ -386,8 +386,8 @@ function resetForm() {
       :label="
         state.contactMethod === 'Irvine Showroom Appointment'
           ? 'Book My 15-Min Showroom Ride'
-          : state.contactMethod === 'Text Message'
-            ? 'Text Me Pricing & Info'
+          : state.contactMethod === 'Email'
+            ? 'Email Me Pricing & Info'
             : submitLabel
       "
       :loading="loading"
@@ -406,11 +406,11 @@ function resetForm() {
         No obligation · Direct to local owner Jeff Cullen
       </span>
       <a
-        :href="smsHref"
+        :href="emailPhotoHref"
         class="text-primary inline-flex items-center gap-1 font-semibold hover:underline"
       >
-        <UIcon name="i-lucide-message-square" class="size-3.5" />
-        Or text Jeff a staircase photo
+        <UIcon name="i-lucide-mail" class="size-3.5" />
+        Or email Jeff a staircase photo
       </a>
     </div>
   </UForm>

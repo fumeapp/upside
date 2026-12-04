@@ -239,7 +239,7 @@ useHead({
             </p>
           </div>
           <div class="border-default space-y-2 border-t pt-5 text-sm">
-            <p class="text-highlighted font-semibold">Call or text Jeff Cullen directly:</p>
+            <p class="text-highlighted font-semibold">Call or email Jeff Cullen directly:</p>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
                 href="tel:+19494189517"
@@ -249,11 +249,11 @@ useHead({
                 949.418.9517
               </a>
               <a
-                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20looking%20at%20Stiltz%20pricing%20and%20have%20a%20question%20about%20my%20home."
+                href="mailto:Jeff@UpsideLifts.com?subject=Stiltz%20Home%20Elevator%20Pricing%20Question"
                 class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
-                <UIcon name="i-lucide-message-square" class="size-4" />
-                Text Jeff a Photo
+                <UIcon name="i-lucide-mail" class="size-4" />
+                Email Jeff a Photo
               </a>
             </div>
             <p class="text-muted text-xs">

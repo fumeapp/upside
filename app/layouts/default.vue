@@ -28,9 +28,6 @@ function handleStickyQuote() {
   openConsultation();
 }
 
-const smsHref =
-  "sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20interested%20in%20a%20Stiltz%20home%20elevator%20and%20have%20a%20quick%20question.";
-
 const navItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Models",
@@ -149,7 +146,6 @@ const footerColumns: FooterColumn[] = [
     label: "Contact Jeff Cullen",
     children: [
       { label: "Call 949.418.9517", to: "tel:+19494189517", active: false },
-      { label: "Text Jeff · 949.418.9517", to: smsHref, active: false },
       { label: "Jeff@UpsideLifts.com", to: "mailto:Jeff@UpsideLifts.com", active: false },
       {
         label: "17155 Von Karman Ave #101, Irvine, CA",
@@ -311,25 +307,15 @@ const footerColumns: FooterColumn[] = [
   <div
     class="border-default bg-default/95 fixed inset-x-0 bottom-0 z-40 border-t px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden"
   >
-    <div class="mx-auto grid max-w-lg grid-cols-12 gap-2">
+    <div class="mx-auto grid max-w-lg grid-cols-12 gap-2.5">
       <UButton
-        label="Call"
+        label="Call 949.418.9517"
         icon="i-lucide-phone"
         color="neutral"
         variant="outline"
         size="lg"
         to="tel:+19494189517"
-        class="col-span-3 justify-center"
-        block
-      />
-      <UButton
-        label="Text Jeff"
-        icon="i-lucide-message-square"
-        color="neutral"
-        variant="subtle"
-        size="lg"
-        :to="smsHref"
-        class="col-span-4 justify-center"
+        class="col-span-6 justify-center"
         block
       />
       <UButton
@@ -338,7 +324,7 @@ const footerColumns: FooterColumn[] = [
         color="primary"
         variant="solid"
         size="lg"
-        class="col-span-5 justify-center"
+        class="col-span-6 justify-center"
         block
         @click="handleStickyQuote"
       />

@@ -211,7 +211,7 @@ useHead({
               Get Your Free San Diego Quote
             </h2>
             <p class="text-muted text-sm leading-relaxed sm:text-base">
-              Enter your San Diego ZIP code for a complimentary home survey, or text Jeff a photo
+              Enter your San Diego ZIP code for a complimentary home survey, or email Jeff a photo
               of your staircase or hallway for fast fit advice.
             </p>
             <div class="flex flex-wrap gap-2 pt-1">
@@ -230,11 +230,11 @@ useHead({
                 949.418.9517
               </a>
               <a
-                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20in%20the%20San%20Diego%20area%20and%20interested%20in%20a%20Stiltz%20home%20elevator."
+                href="mailto:Jeff@UpsideLifts.com?subject=San%20Diego%20Stiltz%20Home%20Elevator%20Inquiry"
                 class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
-                <UIcon name="i-lucide-message-square" class="size-4" />
-                Text Jeff
+                <UIcon name="i-lucide-mail" class="size-4" />
+                Jeff@UpsideLifts.com
               </a>
             </div>
             <p class="text-muted text-xs">

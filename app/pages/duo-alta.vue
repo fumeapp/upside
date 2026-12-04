@@ -243,7 +243,7 @@ useHead({
     <UPageSection>
       <UPageCTA
         title="See the Stiltz Duo Alta in person at our Irvine showroom"
-        description="Book a zero-pressure 15-minute test ride at our Irvine showroom, text Jeff a photo of your staircase, or request a free in-home survey."
+        description="Book a zero-pressure 15-minute test ride at our Irvine showroom, email Jeff a photo of your staircase, or request a free in-home survey."
         variant="subtle"
         :links="[
           {

@@ -178,11 +178,11 @@ const ocRegions = [
                 949.418.9517
               </a>
               <a
-                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20in%20Orange%20County%20and%20interested%20in%20a%20Stiltz%20home%20elevator."
+                href="mailto:Jeff@UpsideLifts.com?subject=Orange%20County%20Stiltz%20Home%20Elevator%20Inquiry"
                 class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
-                <UIcon name="i-lucide-message-square" class="size-4" />
-                Text Jeff
+                <UIcon name="i-lucide-mail" class="size-4" />
+                Jeff@UpsideLifts.com
               </a>
             </div>
             <p class="text-muted text-xs">

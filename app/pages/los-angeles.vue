@@ -211,8 +211,8 @@ useHead({
               Get Your Free Los Angeles Quote
             </h2>
             <p class="text-muted text-sm leading-relaxed sm:text-base">
-              Share your LA ZIP code for a complimentary home fit assessment, or text Jeff a quick
-              photo of your hallway or staircase for instant feedback.
+              Share your LA ZIP code for a complimentary home fit assessment, or email Jeff a quick
+              photo of your hallway or staircase for fast feedback.
             </p>
             <div class="flex flex-wrap gap-2 pt-1">
               <UButton label="Stiltz Duo Alta" to="/duo-alta" color="neutral" variant="outline" size="sm" />
@@ -230,11 +230,11 @@ useHead({
                 949.418.9517
               </a>
               <a
-                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27m%20in%20the%20Los%20Angeles%20area%20and%20interested%20in%20a%20Stiltz%20home%20elevator."
+                href="mailto:Jeff@UpsideLifts.com?subject=Los%20Angeles%20Stiltz%20Home%20Elevator%20Inquiry"
                 class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
-                <UIcon name="i-lucide-message-square" class="size-4" />
-                Text Jeff
+                <UIcon name="i-lucide-mail" class="size-4" />
+                Jeff@UpsideLifts.com
               </a>
             </div>
             <p class="text-muted text-xs">

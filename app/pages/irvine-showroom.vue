@@ -170,11 +170,11 @@ useHead({
                 949.418.9517
               </a>
               <a
-                href="sms:+19494189517?&body=Hi%20Jeff%2C%20I%27d%20like%20to%20stop%20by%20the%20Irvine%20showroom%20for%20a%20quick%20Stiltz%20test%20ride."
+                href="mailto:Jeff@UpsideLifts.com?subject=Irvine%20Showroom%20Test%20Ride%20Request"
                 class="text-primary inline-flex items-center gap-1.5 font-semibold hover:underline"
               >
-                <UIcon name="i-lucide-message-square" class="size-4" />
-                Text Jeff for Open Times
+                <UIcon name="i-lucide-mail" class="size-4" />
+                Email Jeff for Open Times
               </a>
             </div>
             <p class="text-muted text-xs">CA License #1164819 · Authorized Stiltz Homelifts Dealer</p>

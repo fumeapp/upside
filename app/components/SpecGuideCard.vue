@@ -96,7 +96,7 @@ async function unlockGuide() {
     });
   } catch {
     errorMessage.value =
-      "We couldn't unlock the guide right now. Please call or text Jeff at 949.418.9517.";
+      "We couldn't unlock the guide right now. Please call Jeff at 949.418.9517.";
   } finally {
     loading.value = false;
   }
@@ -219,12 +219,12 @@ function printGuide() {
             @click="printGuide"
           />
           <UButton
-            label="Text Jeff a Floor Plan"
-            icon="i-lucide-message-square"
+            label="Email Jeff a Floor Plan"
+            icon="i-lucide-mail"
             color="neutral"
             variant="outline"
             size="sm"
-            to="sms:+19494189517?&body=Hi%20Jeff%2C%20I%20just%20reviewed%20the%202026%20Stiltz%20Spec%20Guide%20and%20have%20a%20question%20about%20my%20home."
+            to="mailto:Jeff@UpsideLifts.com?subject=2026%20Stiltz%20Spec%20Guide%20-%20Floor%20Plan%20Question"
           />
         </div>
       </div>
