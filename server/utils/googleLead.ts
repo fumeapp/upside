@@ -1,6 +1,10 @@
 import type { H3Event } from "h3";
 import { z } from "zod";
-import { escapeHtml, type SendEmailBinding } from "./email";
+import {
+  dispatchEmailToRecipients,
+  escapeHtml,
+  type SendEmailBinding,
+} from "./email";
 
 export const googleLeadColumnSchema = z.object({
   column_name: z.string().optional().default(""),
@@ -184,7 +188,7 @@ export const sendGoogleLeadEmail = async (
   event: H3Event,
   payload: GoogleLeadPayload,
   config: { from: string; to: string },
-): Promise<{ delivered: boolean }> => {
+): Promise<{ delivered: boolean; sentTo: string[]; errors: string[] }> => {
   const { cloudflare } = event.context as {
     cloudflare?: {
       env?: {
@@ -195,11 +199,7 @@ export const sendGoogleLeadEmail = async (
 
   const { subject, html, text, replyTo } = buildGoogleLeadEmail(payload);
 
-  if (!cloudflare?.env?.SEND_EMAIL) {
-    return { delivered: false };
-  }
-
-  await cloudflare.env.SEND_EMAIL.send({
+  return await dispatchEmailToRecipients(cloudflare?.env?.SEND_EMAIL, {
     from: config.from,
     to: config.to,
     ...(replyTo ? { replyTo } : {}),
@@ -207,6 +207,4 @@ export const sendGoogleLeadEmail = async (
     html,
     text,
   });
-
-  return { delivered: true };
 };

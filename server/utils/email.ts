@@ -20,6 +20,59 @@ export interface SendEmailBinding {
   }) => Promise<unknown>;
 }
 
+export const parseMailRecipients = (to: string): string[] =>
+  to
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter(Boolean);
+
+export const dispatchEmailToRecipients = async (
+  binding: SendEmailBinding | undefined,
+  msg: {
+    from: string;
+    to: string;
+    replyTo?: string;
+    subject: string;
+    html: string;
+    text?: string;
+  },
+): Promise<{ delivered: boolean; sentTo: string[]; errors: string[] }> => {
+  const recipients = parseMailRecipients(msg.to);
+  if (!binding || recipients.length === 0) {
+    return { delivered: false, sentTo: [], errors: [] };
+  }
+
+  const results = await Promise.allSettled(
+    recipients.map(async (recipient) => {
+      await binding.send({
+        from: msg.from,
+        to: recipient,
+        ...(msg.replyTo ? { replyTo: msg.replyTo } : {}),
+        subject: msg.subject,
+        html: msg.html,
+        ...(msg.text !== undefined ? { text: msg.text } : {}),
+      });
+      return recipient;
+    }),
+  );
+
+  const sentTo: string[] = [];
+  const errors: string[] = [];
+  for (const res of results) {
+    if (res.status === "fulfilled") {
+      sentTo.push(res.value);
+    } else {
+      errors.push(res.reason instanceof Error ? res.reason.message : String(res.reason));
+    }
+  }
+
+  return {
+    delivered: sentTo.length > 0,
+    sentTo,
+    errors,
+  };
+};
+
 export const buildConsultationEmail = (payload: ConsultationPayload) => {
   const fullName = [payload.firstName, payload.lastName].filter(Boolean).join(" ");
   const isSpecGuide = payload.productInterest === "2026 Stiltz Spec & Pricing Guide";
@@ -43,6 +96,22 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
   const notesHtml = payload.comments
     ? `<p style="margin: 0; white-space: pre-wrap; color: #2b3238; line-height: 1.6;">${escapeHtml(payload.comments)}</p>`
     : `<p style="margin: 0; color: #6d7a85; font-style: italic;">No additional comments provided.</p>`;
+
+  const attributionParts = [
+    payload.gclid ? "Google Ads (gclid)" : "",
+    payload.utmSource ? `utm_source=${payload.utmSource}` : "",
+    payload.utmMedium ? `utm_medium=${payload.utmMedium}` : "",
+    payload.utmCampaign ? `utm_campaign=${payload.utmCampaign}` : "",
+    payload.pageUrl ? `Page: ${payload.pageUrl}` : "",
+  ].filter(Boolean);
+  const attributionSummary = attributionParts.join(" · ");
+
+  const attributionRowHtml = attributionSummary
+    ? `<tr>
+            <td style="padding: 8px 0; color: #5a6670; border-top: 1px solid #eceff1;">Source / Page</td>
+            <td style="padding: 8px 0; color: #181d22; border-top: 1px solid #eceff1;">${escapeHtml(attributionSummary)}</td>
+          </tr>`
+    : "";
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #d7dde1; border-radius: 12px; overflow: hidden;">
@@ -93,6 +162,7 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
             <td style="padding: 8px 0; color: #5a6670;">SMS Follow-Up Opt-In</td>
             <td style="padding: 8px 0; color: #181d22;">${payload.smsOptIn ? "Yes" : "No"}</td>
           </tr>
+          ${attributionRowHtml}
         </table>
 
         <div style="margin-top: 20px; padding: 14px 16px; background: #f6f7f8; border-radius: 8px;">
@@ -119,6 +189,7 @@ export const buildConsultationEmail = (payload: ConsultationPayload) => {
     `Model Interest: ${payload.productInterest}`,
     `Veteran Special: ${payload.veteranSpecial ? "Yes" : "No"}`,
     `SMS Opt-In: ${payload.smsOptIn ? "Yes" : "No"}`,
+    ...(attributionSummary ? [`Source / Page: ${attributionSummary}`] : []),
     ``,
     `Comments:`,
     payload.comments || "(none)",
@@ -131,7 +202,7 @@ export const sendConsultationEmail = async (
   event: H3Event,
   payload: ConsultationPayload,
   config: { from: string; to: string },
-): Promise<{ delivered: boolean }> => {
+): Promise<{ delivered: boolean; sentTo: string[]; errors: string[] }> => {
   const { cloudflare } = event.context as {
     cloudflare?: {
       env?: {
@@ -142,11 +213,7 @@ export const sendConsultationEmail = async (
 
   const { subject, html, text } = buildConsultationEmail(payload);
 
-  if (!cloudflare?.env?.SEND_EMAIL) {
-    return { delivered: false };
-  }
-
-  await cloudflare.env.SEND_EMAIL.send({
+  return await dispatchEmailToRecipients(cloudflare?.env?.SEND_EMAIL, {
     from: config.from,
     to: config.to,
     ...(payload.email ? { replyTo: payload.email } : {}),
@@ -154,6 +221,4 @@ export const sendConsultationEmail = async (
     html,
     text,
   });
-
-  return { delivered: true };
 };

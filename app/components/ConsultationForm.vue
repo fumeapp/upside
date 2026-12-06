@@ -118,11 +118,16 @@ function selectQuickMode(mode: ContactMethod) {
 async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
   loading.value = true;
   errorMessage.value = "";
+  const { getLeadAttribution } = useLeadAttribution();
 
   try {
     await $fetch("/api/consultation", {
       method: "POST",
-      body: event.data,
+      body: {
+        ...event.data,
+        source: "website_form",
+        ...getLeadAttribution(),
+      },
     });
 
     submittedSummary.value = {

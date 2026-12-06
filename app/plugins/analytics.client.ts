@@ -1,5 +1,6 @@
 export default defineNuxtPlugin(() => {
   const { trackEvent } = useAnalytics();
+  captureLeadAttribution();
 
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;

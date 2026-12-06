@@ -171,6 +171,7 @@ async function submitEstimateRequest() {
     projectType.value === "new-build" ? "New Build / Remodel" : "Existing Home Retrofit";
 
   loading.value = true;
+  const { getLeadAttribution } = useLeadAttribution();
   try {
     await $fetch("/api/consultation", {
       method: "POST",
@@ -185,6 +186,8 @@ async function submitEstimateRequest() {
         veteranSpecial: veteranSpecial.value,
         smsOptIn: smsOptIn.value,
         website: website.value,
+        source: "price_estimator",
+        ...getLeadAttribution(),
         comments: `[30-Second Price Estimator] Model: ${selectedModelOption.value.title} | Project: ${projectLabel} | Region: ${region.value} | Shown Ballpark: ${estimate.value.range} | Requested official Stiltz brochure & exact SoCal quote.`,
       },
     });

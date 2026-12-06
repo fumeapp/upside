@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const toast = useToast();
 const { trackEvent } = useAnalytics();
+const { getLeadAttribution } = useLeadAttribution();
 
 const firstName = ref("");
 const email = ref("");
@@ -74,6 +75,8 @@ async function unlockGuide() {
         productInterest: "2026 Stiltz Spec & Pricing Guide",
         comments: "Unlocked the 2026 SoCal Stiltz Spec & Pricing Cheat Sheet on upsidelifts.com.",
         website: website.value,
+        source: "spec_guide",
+        ...getLeadAttribution(),
       },
     });
 

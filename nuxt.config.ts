@@ -8,9 +8,10 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css"],
   runtimeConfig: {
     googleAdsLeadKey: "",
+    leadsAdminKey: "",
     mail: {
       from: "upside@fume.bio",
-      to: "Jeff@UpsideLifts.com",
+      to: "Jeff@UpsideLifts.com,acidjazz@gmail.com",
     },
     public: {
       url: "",

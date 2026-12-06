@@ -14,6 +14,24 @@ export const LIFT_INTERESTS = [
   "2026 Stiltz Spec & Pricing Guide",
 ] as const;
 
+export const LEAD_STATUSES = [
+  "new",
+  "contacted",
+  "showroom",
+  "quoted",
+  "closed",
+  "archived",
+] as const;
+
+export const LEAD_SOURCES = [
+  "website_form",
+  "price_estimator",
+  "spec_guide",
+  "google_lead_form",
+] as const;
+
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+export type LeadSource = (typeof LEAD_SOURCES)[number];
 export type ContactMethod = (typeof CONTACT_METHODS)[number];
 export type LiftInterest = (typeof LIFT_INTERESTS)[number];
 
@@ -49,6 +67,14 @@ export const consultationSchema = z
     veteranSpecial: z.boolean().optional().default(false),
     smsOptIn: z.boolean().optional().default(false),
     website: z.string().max(200).optional().default(""),
+    source: z.enum(LEAD_SOURCES).optional(),
+    pageUrl: z.string().trim().max(500).optional().default(""),
+    referrer: z.string().trim().max(500).optional().default(""),
+    utmSource: z.string().trim().max(120).optional().default(""),
+    utmMedium: z.string().trim().max(120).optional().default(""),
+    utmCampaign: z.string().trim().max(200).optional().default(""),
+    utmTerm: z.string().trim().max(200).optional().default(""),
+    gclid: z.string().trim().max(200).optional().default(""),
   })
   .superRefine((data, ctx) => {
     if (!data.phone && !data.email) {

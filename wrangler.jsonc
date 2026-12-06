@@ -31,6 +31,14 @@
     "enabled": true,
     "head_sampling_rate": 1,
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "upside",
+      "database_id": "fbeae591-e08b-4a78-a572-450eac6e593a",
+      "migrations_dir": "migrations",
+    },
+  ],
   "send_email": [
     {
       "name": "SEND_EMAIL",
@@ -42,13 +50,21 @@
     "NUXT_PUBLIC_URL": "https://upsidelifts.com",
     "NUXT_PUBLIC_GA_ID": "G-DPXHZZZ3PE",
     "NUXT_MAIL_FROM": "upside@fume.bio",
-    "NUXT_MAIL_TO": "Jeff@UpsideLifts.com",
+    "NUXT_MAIL_TO": "Jeff@UpsideLifts.com,acidjazz@gmail.com",
   },
   "previews": {
     "observability": {
       "enabled": true,
       "head_sampling_rate": 1,
     },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "upside-preview",
+        "database_id": "ac222869-d198-4edc-bef1-ea706d2938db",
+        "migrations_dir": "migrations",
+      },
+    ],
     "send_email": [
       {
         "name": "SEND_EMAIL",
@@ -58,8 +74,9 @@
     "vars": {
       "NUXT_PUBLIC_PREFIX": "upside",
       "NUXT_PUBLIC_URL": "https://upsidelifts.acidjazz.workers.dev",
+      "NUXT_PUBLIC_GA_ID": "G-DPXHZZZ3PE",
       "NUXT_MAIL_FROM": "upside@fume.bio",
-      "NUXT_MAIL_TO": "Jeff@UpsideLifts.com",
+      "NUXT_MAIL_TO": "Jeff@UpsideLifts.com,acidjazz@gmail.com",
     },
   },
 }
