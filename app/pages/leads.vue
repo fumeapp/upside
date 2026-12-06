@@ -2,7 +2,7 @@
 import { LEAD_STATUSES, type LeadSource, type LeadStatus } from "~~/shared/schemas/consultation";
 
 useSeoMeta({
-  title: "Leads Inbox — Upside Home Lifts",
+  title: "Leads Inbox",
   description: "Private lead log for Upside Home Lifts.",
   robots: "noindex, nofollow",
 });
@@ -512,7 +512,7 @@ onMounted(() => {
                   </span>
                   <a
                     v-if="lead.phone"
-                    :href="`tel:${lead.phone.replace(/[^\\d+]/g, '')}`"
+                    :href="`tel:${lead.phone.replace(/[^\d+]/g, '')}`"
                     class="text-primary inline-flex items-center gap-1 font-semibold hover:underline"
                   >
                     <UIcon name="i-lucide-phone" class="size-3.5" />
