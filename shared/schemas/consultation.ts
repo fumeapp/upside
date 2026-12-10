@@ -35,12 +35,22 @@ export type LeadSource = (typeof LEAD_SOURCES)[number];
 export type ContactMethod = (typeof CONTACT_METHODS)[number];
 export type LiftInterest = (typeof LIFT_INTERESTS)[number];
 
+export const isValidPhoneNumber = (val: string): boolean => {
+  const trimmed = val.trim();
+  if (!/^[0-9+().\-\s]+$/.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+")) {
+    return digits.length >= 10 && digits.length <= 15;
+  }
+  return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
+};
+
 const optionalPhoneSchema = z
   .string()
   .trim()
   .max(30)
-  .refine((val) => val === "" || (val.length >= 7 && /^[0-9+().\-\s]+$/.test(val)), {
-    message: "Please enter a valid phone number",
+  .refine((val) => val === "" || isValidPhoneNumber(val), {
+    message: "Please enter a valid 10-digit phone number (with area code)",
   });
 
 const optionalEmailSchema = z

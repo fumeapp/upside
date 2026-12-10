@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { consultationSchema } from "../shared/schemas/consultation";
+import { consultationSchema, isValidPhoneNumber } from "../shared/schemas/consultation";
 import { buildConsultationEmail, escapeHtml, sendConsultationEmail } from "../server/utils/email";
 
 describe("consultationSchema", () => {
@@ -77,6 +77,22 @@ describe("consultationSchema", () => {
       zipCode: "92614",
     });
     expect(result.success).toBe(false);
+  });
+
+  it("rejects short phone numbers even when padded with punctuation", () => {
+    for (const badPhone of ["123456", "418-951", "(949) 12", "555-1234", "949-555-123", "94955501234"]) {
+      expect(isValidPhoneNumber(badPhone)).toBe(false);
+      const res = consultationSchema.safeParse({
+        firstName: "ShortPhone",
+        phone: badPhone,
+        zipCode: "92614",
+      });
+      expect(res.success).toBe(false);
+    }
+
+    for (const goodPhone of ["(949) 555-0199", "949.555.0199", "9495550199", "1-949-555-0199", "+1 (949) 555-0199"]) {
+      expect(isValidPhoneNumber(goodPhone)).toBe(true);
+    }
   });
 });
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LiftInterest } from "~/composables/useConsultationModal";
+import { isValidPhoneNumber } from "~~/shared/schemas/consultation";
 
 const props = withDefaults(
   defineProps<{
@@ -150,8 +151,8 @@ async function submitEstimateRequest() {
     errorMessage.value = "Please enter your name so Jeff knows who to send the brochure to.";
     return;
   }
-  if (!/^[0-9+().\-\s]{7,30}$/.test(trimmedPhone)) {
-    errorMessage.value = "Please enter a valid phone number.";
+  if (!isValidPhoneNumber(trimmedPhone)) {
+    errorMessage.value = "Please enter a valid 10-digit phone number (with area code).";
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
