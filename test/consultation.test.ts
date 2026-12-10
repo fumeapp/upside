@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { consultationSchema, isValidPhoneNumber } from "../shared/schemas/consultation";
+import {
+  consultationSchema,
+  isValidEmail,
+  isValidName,
+  isValidPhoneNumber,
+  isValidZipCode,
+  normalizePhoneNumber,
+  sanitizeMultiLine,
+  sanitizeSingleLine,
+} from "../shared/schemas/consultation";
 import { buildConsultationEmail, escapeHtml, sendConsultationEmail } from "../server/utils/email";
 
 describe("consultationSchema", () => {
@@ -79,20 +88,131 @@ describe("consultationSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects short phone numbers even when padded with punctuation", () => {
-    for (const badPhone of ["123456", "418-951", "(949) 12", "555-1234", "949-555-123", "94955501234"]) {
-      expect(isValidPhoneNumber(badPhone)).toBe(false);
+  it("rejects short, invalid NANP, and fake repeated phone numbers", () => {
+    for (const badPhone of [
+      "123456",
+      "418-951",
+      "(949) 12",
+      "555-1234",
+      "949-555-123",
+      "94955501234",
+      "000-000-0000",
+      "111-222-3333",
+      "123-456-7890",
+      "222-222-2222",
+      "999-999-9999",
+      "911-555-0199",
+      "(949) 123-4567",
+      "(949) 000-0000",
+      "(949) 911-1234",
+      "949-555-ABCD",
+    ]) {
+      expect(isValidPhoneNumber(badPhone), `should reject ${badPhone}`).toBe(false);
       const res = consultationSchema.safeParse({
         firstName: "ShortPhone",
         phone: badPhone,
         zipCode: "92614",
       });
-      expect(res.success).toBe(false);
+      expect(res.success, `schema should reject ${badPhone}`).toBe(false);
     }
 
-    for (const goodPhone of ["(949) 555-0199", "949.555.0199", "9495550199", "1-949-555-0199", "+1 (949) 555-0199"]) {
-      expect(isValidPhoneNumber(goodPhone)).toBe(true);
+    for (const goodPhone of [
+      "(949) 555-0199",
+      "949.555.0199",
+      "9495550199",
+      "1-949-555-0199",
+      "+1 (949) 555-0199",
+      "+44 20 7946 0958",
+    ]) {
+      expect(isValidPhoneNumber(goodPhone), `should accept ${goodPhone}`).toBe(true);
     }
+
+    expect(normalizePhoneNumber("9495550199")).toBe("(949) 555-0199");
+    expect(normalizePhoneNumber("1-949-555-0199")).toBe("(949) 555-0199");
+    expect(normalizePhoneNumber("+1 949.555.0199")).toBe("(949) 555-0199");
+  });
+
+  it("validates and sanitizes names, emails, ZIP codes, comments, and attribution URLs", () => {
+    // Rejects XSS, URLs, digits-only, and header injection in names
+    for (const badName of [
+      "<script>alert(1)</script>",
+      "12345",
+      "---",
+      "https://spam.example.com",
+      "Jane\r\nBcc:evil@example.com",
+      "   ",
+    ]) {
+      expect(isValidName(badName), `should reject name ${badName}`).toBe(false);
+    }
+
+    // Accepts realistic international / hyphenated / apostrophe names
+    for (const goodName of [
+      "Jane",
+      "Mary-Jane O'Connor",
+      "Dr. José García, Jr.",
+      "Bob & Sue",
+    ]) {
+      expect(isValidName(goodName), `should accept name ${goodName}`).toBe(true);
+    }
+
+    // Rejects weak/broken emails & invalid ZIPs
+    for (const badEmail of ["a@b.c", "test@foo..com", "not-an-email", "a@localhost"]) {
+      expect(isValidEmail(badEmail), `should reject email ${badEmail}`).toBe(false);
+    }
+    expect(isValidEmail("  Jane.Doe+stiltz@Example.COM ")).toBe(true);
+
+    for (const badZip of ["00000", "00001", "9261", "99999", "abcde"]) {
+      expect(isValidZipCode(badZip), `should reject zip ${badZip}`).toBe(false);
+    }
+    expect(isValidZipCode("92614")).toBe(true);
+    expect(isValidZipCode("92614-1234")).toBe(true);
+
+    // Strips control chars, dangerous HTML/scripts, and javascript: URLs
+    expect(sanitizeSingleLine("Hello\r\nWorld\u0000\u200B")).toBe("Hello World");
+    expect(
+      sanitizeMultiLine("Line 1\r\n<script>alert(1)</script><img src=x onerror=alert(1)>Line 2"),
+    ).toBe("Line 1\n  Line 2");
+
+    const parsed = consultationSchema.parse({
+      firstName: "  Jane\u200B  Doe  ",
+      phone: "9495550199",
+      email: "  JANE@Example.com ",
+      zipCode: " 92614 ",
+      comments: "Need 2-story lift <script>alert(1)</script> next to stairs.",
+      pageUrl: "javascript:alert(1)",
+      referrer: "https://google.com/\r\nInjected: yes",
+    });
+
+    expect(parsed.firstName).toBe("Jane Doe");
+    expect(parsed.phone).toBe("(949) 555-0199");
+    expect(parsed.email).toBe("jane@example.com");
+    expect(parsed.zipCode).toBe("92614");
+    expect(parsed.comments).not.toContain("<script>");
+    expect(parsed.comments).toContain("Need 2-story lift");
+    expect(parsed.pageUrl).toBe("");
+    expect(parsed.referrer).not.toContain("\r");
+    expect(parsed.referrer).not.toContain("\n");
+  });
+
+  it("requires an email address when Email contact method is selected", () => {
+    const missingEmail = consultationSchema.safeParse({
+      firstName: "Jane",
+      phone: "(949) 555-0199",
+      zipCode: "92614",
+      contactMethod: "Email",
+    });
+    expect(missingEmail.success).toBe(false);
+    if (!missingEmail.success) {
+      expect(missingEmail.error.issues[0]?.path).toEqual(["email"]);
+    }
+
+    const withEmailOnly = consultationSchema.safeParse({
+      firstName: "Jane",
+      email: "jane@example.com",
+      zipCode: "92614",
+      contactMethod: "Email",
+    });
+    expect(withEmailOnly.success).toBe(true);
   });
 });
 

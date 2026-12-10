@@ -42,6 +42,14 @@ export const dispatchEmailToRecipients = async (
     return { delivered: false, sentTo: [], errors: [] };
   }
 
+  // Prevent accidental live emails to Jeff/Kevin during local `pnpm dev` testing
+  if (import.meta.dev && process.env.NUXT_DEV_SEND_EMAIL !== "1") {
+    console.info(
+      `[upside][dev] Skipped live SEND_EMAIL to ${recipients.join(", ")} (subject: ${msg.subject}). Set NUXT_DEV_SEND_EMAIL=1 to enable.`,
+    );
+    return { delivered: false, sentTo: [], errors: ["dev-mode-skipped"] };
+  }
+
   const results = await Promise.allSettled(
     recipients.map(async (recipient) => {
       await binding.send({

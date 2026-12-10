@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import type { LiftInterest } from "~/composables/useConsultationModal";
-import { isValidPhoneNumber } from "~~/shared/schemas/consultation";
+import {
+  extractApiErrorMessage,
+  isValidEmail,
+  isValidName,
+  isValidPhoneNumber,
+  isValidZipCode,
+  normalizeEmail,
+  normalizePhoneNumber,
+  sanitizeSingleLine,
+} from "~~/shared/schemas/consultation";
 
 const props = withDefaults(
   defineProps<{
@@ -142,31 +151,33 @@ function showEstimate() {
 async function submitEstimateRequest() {
   errorMessage.value = "";
 
-  const trimmedName = fullName.value.trim();
-  const trimmedPhone = phone.value.trim();
-  const trimmedEmail = email.value.trim();
-  const trimmedZip = zipCode.value.trim();
+  const cleanedName = sanitizeSingleLine(fullName.value);
+  const cleanedPhone = sanitizeSingleLine(phone.value);
+  const cleanedEmail = normalizeEmail(email.value);
+  const cleanedZip = sanitizeSingleLine(zipCode.value);
 
-  if (!trimmedName) {
-    errorMessage.value = "Please enter your name so Jeff knows who to send the brochure to.";
+  if (!isValidName(cleanedName)) {
+    errorMessage.value =
+      "Please enter your valid name (letters only) so Jeff knows who to send the brochure to.";
     return;
   }
-  if (!isValidPhoneNumber(trimmedPhone)) {
+  if (!isValidPhoneNumber(cleanedPhone)) {
     errorMessage.value = "Please enter a valid 10-digit phone number (with area code).";
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+  if (!isValidEmail(cleanedEmail)) {
     errorMessage.value = "Please enter a valid email address so we can send your Stiltz brochure.";
     return;
   }
-  if (!/^\d{5}(-\d{4})?$/.test(trimmedZip)) {
-    errorMessage.value = "Please enter a valid 5-digit ZIP code.";
+  if (!isValidZipCode(cleanedZip)) {
+    errorMessage.value = "Please enter a valid 5-digit US ZIP code.";
     return;
   }
 
-  const nameParts = trimmedName.split(/\s+/);
-  const firstName = nameParts[0] || trimmedName;
-  const lastName = nameParts.slice(1).join(" ") || "-";
+  const nameParts = cleanedName.split(/\s+/);
+  const firstName = nameParts[0] || cleanedName;
+  const lastName = nameParts.slice(1).join(" ");
+  const normalizedPhone = normalizePhoneNumber(cleanedPhone);
 
   const projectLabel =
     projectType.value === "new-build" ? "New Build / Remodel" : "Existing Home Retrofit";
@@ -179,9 +190,9 @@ async function submitEstimateRequest() {
       body: {
         firstName,
         lastName,
-        phone: trimmedPhone,
-        email: trimmedEmail,
-        zipCode: trimmedZip,
+        phone: normalizedPhone,
+        email: cleanedEmail,
+        zipCode: cleanedZip,
         contactMethod: smsOptIn.value ? "Text Message" : "Phone Call",
         productInterest: selectedModelOption.value.interest,
         veteranSpecial: veteranSpecial.value,
@@ -193,6 +204,9 @@ async function submitEstimateRequest() {
       },
     });
 
+    phone.value = normalizedPhone;
+    email.value = cleanedEmail;
+    zipCode.value = cleanedZip;
     submitted.value = true;
 
     trackEvent("generate_lead", {
@@ -201,7 +215,7 @@ async function submitEstimateRequest() {
       project_type: projectType.value,
       region: region.value,
       veteran_special: veteranSpecial.value,
-      zip_code: trimmedZip,
+      zip_code: cleanedZip,
     });
 
     toast.add({
@@ -211,11 +225,10 @@ async function submitEstimateRequest() {
       color: "primary",
     });
   } catch (err: unknown) {
-    const fetchErr = err as { data?: { message?: string }; statusMessage?: string };
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.statusMessage ||
-      "We couldn't submit your request right now. Please call Jeff directly at 949.418.9517.";
+    errorMessage.value = extractApiErrorMessage(
+      err,
+      "We couldn't submit your request right now. Please call Jeff directly at 949.418.9517.",
+    );
   } finally {
     loading.value = false;
   }
@@ -428,7 +441,7 @@ async function submitEstimateRequest() {
           </div>
         </div>
 
-        <form class="space-y-4" @submit.prevent="submitEstimateRequest">
+        <form class="space-y-4" novalidate @submit.prevent="submitEstimateRequest">
           <div class="space-y-1">
             <h3 class="text-highlighted text-base font-bold">
               Where should Jeff send your official Stiltz brochure &amp; exact quote?
@@ -457,6 +470,7 @@ async function submitEstimateRequest() {
                 v-model="fullName"
                 placeholder="Full name"
                 autocomplete="name"
+                maxlength="80"
                 size="lg"
                 class="w-full"
               />
@@ -467,6 +481,7 @@ async function submitEstimateRequest() {
                 type="tel"
                 placeholder="(949) 555-0123"
                 autocomplete="tel"
+                maxlength="30"
                 size="lg"
                 class="w-full"
               />
@@ -480,6 +495,7 @@ async function submitEstimateRequest() {
                 type="email"
                 placeholder="you@example.com"
                 autocomplete="email"
+                maxlength="160"
                 size="lg"
                 class="w-full"
               />
@@ -490,6 +506,7 @@ async function submitEstimateRequest() {
                 placeholder="92614"
                 autocomplete="postal-code"
                 inputmode="numeric"
+                maxlength="10"
                 size="lg"
                 class="w-full"
               />

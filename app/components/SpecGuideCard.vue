@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  extractApiErrorMessage,
+  isValidEmail,
+  isValidName,
+  isValidZipCode,
+  normalizeEmail,
+  sanitizeSingleLine,
+} from "~~/shared/schemas/consultation";
+
 const toast = useToast();
 const { trackEvent } = useAnalytics();
 const { getLeadAttribution } = useLeadAttribution();
@@ -46,20 +55,20 @@ const specRows = [
 
 async function unlockGuide() {
   errorMessage.value = "";
-  const trimmedName = firstName.value.trim();
-  const trimmedEmail = email.value.trim();
-  const trimmedZip = zipCode.value.trim();
+  const cleanedName = sanitizeSingleLine(firstName.value);
+  const cleanedEmail = normalizeEmail(email.value);
+  const cleanedZip = sanitizeSingleLine(zipCode.value);
 
-  if (!trimmedName) {
-    errorMessage.value = "Please enter your first name.";
+  if (!isValidName(cleanedName)) {
+    errorMessage.value = "Please enter your valid first name (letters only).";
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+  if (!isValidEmail(cleanedEmail)) {
     errorMessage.value = "Please enter a valid email address.";
     return;
   }
-  if (!/^\d{5}(-\d{4})?$/.test(trimmedZip)) {
-    errorMessage.value = "Please enter a valid 5-digit ZIP code.";
+  if (!isValidZipCode(cleanedZip)) {
+    errorMessage.value = "Please enter a valid 5-digit US ZIP code.";
     return;
   }
 
@@ -68,9 +77,9 @@ async function unlockGuide() {
     await $fetch("/api/consultation", {
       method: "POST",
       body: {
-        firstName: trimmedName,
-        email: trimmedEmail,
-        zipCode: trimmedZip,
+        firstName: cleanedName,
+        email: cleanedEmail,
+        zipCode: cleanedZip,
         contactMethod: "Email",
         productInterest: "2026 Stiltz Spec & Pricing Guide",
         comments: "Unlocked the 2026 SoCal Stiltz Spec & Pricing Cheat Sheet on upsidelifts.com.",
@@ -83,12 +92,12 @@ async function unlockGuide() {
     unlocked.value = true;
 
     trackEvent("spec_guide_download", {
-      zip_code: trimmedZip,
+      zip_code: cleanedZip,
     });
     trackEvent("generate_lead", {
       product_interest: "2026 Stiltz Spec & Pricing Guide",
       contact_method: "Email",
-      zip_code: trimmedZip,
+      zip_code: cleanedZip,
     });
 
     toast.add({
@@ -97,9 +106,11 @@ async function unlockGuide() {
       icon: "i-lucide-file-check",
       color: "primary",
     });
-  } catch {
-    errorMessage.value =
-      "We couldn't unlock the guide right now. Please call Jeff at 949.418.9517.";
+  } catch (err: unknown) {
+    errorMessage.value = extractApiErrorMessage(
+      err,
+      "We couldn't unlock the guide right now. Please call Jeff at 949.418.9517.",
+    );
   } finally {
     loading.value = false;
   }
@@ -145,7 +156,7 @@ function printGuide() {
         </div>
       </div>
 
-      <form class="space-y-3 lg:col-span-6" @submit.prevent="unlockGuide">
+      <form class="space-y-3 lg:col-span-6" novalidate @submit.prevent="unlockGuide">
         <div class="hidden" aria-hidden="true">
           <input v-model="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
@@ -163,16 +174,16 @@ function printGuide() {
             v-model="firstName"
             placeholder="First name"
             autocomplete="given-name"
+            maxlength="80"
             size="lg"
-            required
           />
           <UInput
             v-model="zipCode"
             placeholder="ZIP code (e.g. 92614)"
             autocomplete="postal-code"
             inputmode="numeric"
+            maxlength="10"
             size="lg"
-            required
           />
         </div>
 
@@ -182,9 +193,9 @@ function printGuide() {
             type="email"
             placeholder="Email address"
             autocomplete="email"
+            maxlength="160"
             size="lg"
             class="flex-1"
-            required
           />
           <UButton
             type="submit"

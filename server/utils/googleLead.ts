@@ -1,5 +1,6 @@
 import type { H3Event } from "h3";
 import { z } from "zod";
+import { sanitizeSingleLine } from "../../shared/schemas/consultation";
 import {
   dispatchEmailToRecipients,
   escapeHtml,
@@ -59,13 +60,13 @@ export const extractGoogleLeadFields = (payload: GoogleLeadPayload): ParsedGoogl
   ]);
 
   for (const col of payload.user_column_data) {
-    const id = col.column_id.trim().toUpperCase();
-    const val = col.string_value.trim();
+    const id = sanitizeSingleLine(col.column_id).toUpperCase();
+    const val = sanitizeSingleLine(col.string_value);
     if (!val) continue;
     if (knownIds.has(id)) {
       byId.set(id, val);
     } else {
-      extras.push({ label: col.column_name.trim() || id || "Detail", value: val });
+      extras.push({ label: sanitizeSingleLine(col.column_name) || id || "Detail", value: val });
     }
   }
 

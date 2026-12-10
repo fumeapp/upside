@@ -1,12 +1,18 @@
 import { z } from "zod";
-import { LEAD_STATUSES } from "~~/shared/schemas/consultation";
+import { LEAD_STATUSES, sanitizeMultiLine } from "~~/shared/schemas/consultation";
 import { requireLeadsAdmin } from "../../utils/leadsAuth";
 import { getLeadsDb, updateLeadRecord } from "../../utils/leadsDb";
 
 const patchLeadSchema = z
   .object({
     status: z.enum(LEAD_STATUSES).optional(),
-    internalNotes: z.string().trim().max(4000).optional(),
+    internalNotes: z
+      .string()
+      .transform(sanitizeMultiLine)
+      .refine((val) => val.length <= 4000, {
+        message: "Internal notes must be 4,000 characters or fewer",
+      })
+      .optional(),
   })
   .refine((data) => data.status !== undefined || data.internalNotes !== undefined, {
     message: "Provide status or internalNotes to update",

@@ -319,7 +319,7 @@ onMounted(() => {
           </p>
         </div>
 
-        <form class="mt-6 space-y-4" @submit.prevent="signIn">
+        <form class="mt-6 space-y-4" novalidate @submit.prevent="signIn">
           <UAlert
             v-if="authError"
             color="error"
@@ -333,6 +333,7 @@ onMounted(() => {
               v-model="passcode"
               type="password"
               placeholder="Enter passcode..."
+              maxlength="256"
               size="lg"
               class="w-full"
               autofocus
@@ -604,6 +605,7 @@ onMounted(() => {
                 <UTextarea
                   v-model="notesDrafts[lead.id]"
                   :rows="3"
+                  maxlength="4000"
                   placeholder="Called back, scheduled Irvine showroom ride, sent quote..."
                   class="w-full"
                 />

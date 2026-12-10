@@ -4,6 +4,7 @@ import {
   CONTACT_METHODS,
   LIFT_INTERESTS,
   consultationSchema,
+  extractApiErrorMessage,
   type ConsultationInput,
 } from "~~/shared/schemas/consultation";
 import type { ContactMethod, LiftInterest } from "~/composables/useConsultationModal";
@@ -108,6 +109,17 @@ const submittedSummary = ref<{ firstName: string; contactMethod: string } | null
 const emailPhotoHref =
   "mailto:Jeff@UpsideLifts.com?subject=Stiltz%20Home%20Elevator%20Question";
 
+const isEmailMode = computed(() => state.contactMethod === "Email");
+
+watch(
+  () => state.contactMethod,
+  (val) => {
+    if (val === "Email") {
+      showDetails.value = true;
+    }
+  },
+);
+
 function selectQuickMode(mode: ContactMethod) {
   state.contactMethod = mode;
   if (mode === "Email") {
@@ -153,11 +165,10 @@ async function onSubmit(event: FormSubmitEvent<ConsultationInput>) {
 
     emit("submitted");
   } catch (err: unknown) {
-    const fetchErr = err as { data?: { message?: string }; statusMessage?: string };
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.statusMessage ||
-      "We couldn't send your request right now. Please call Jeff directly at 949.418.9517.";
+    errorMessage.value = extractApiErrorMessage(
+      err,
+      "We couldn't send your request right now. Please call Jeff directly at 949.418.9517.",
+    );
   } finally {
     loading.value = false;
   }
@@ -227,6 +238,7 @@ function resetForm() {
     v-else
     :schema="consultationSchema"
     :state="state"
+    novalidate
     class="space-y-4"
     @submit="onSubmit"
   >
@@ -275,18 +287,24 @@ function resetForm() {
         v-model="state.firstName"
         placeholder="First & last name"
         autocomplete="name"
+        maxlength="80"
         size="lg"
         class="w-full"
       />
     </UFormField>
 
     <div class="grid gap-3.5 sm:grid-cols-2">
-      <UFormField label="Phone Number" name="phone" required>
+      <UFormField
+        :label="isEmailMode ? 'Phone Number (optional)' : 'Phone Number'"
+        name="phone"
+        :required="!isEmailMode"
+      >
         <UInput
           v-model="state.phone"
           type="tel"
           placeholder="(949) 555-0123"
           autocomplete="tel"
+          maxlength="30"
           size="lg"
           class="w-full"
         />
@@ -298,6 +316,7 @@ function resetForm() {
           placeholder="92614"
           autocomplete="postal-code"
           inputmode="numeric"
+          maxlength="10"
           size="lg"
           class="w-full"
         />
@@ -324,12 +343,17 @@ function resetForm() {
     </div>
 
     <div v-if="showDetails" class="border-default space-y-4 rounded-xl border p-4">
-      <UFormField label="Email (optional)" name="email">
+      <UFormField
+        :label="isEmailMode ? 'Email Address' : 'Email (optional)'"
+        name="email"
+        :required="isEmailMode"
+      >
         <UInput
           v-model="state.email"
           type="email"
           placeholder="you@example.com"
           autocomplete="email"
+          maxlength="160"
           size="lg"
           class="w-full"
         />
@@ -359,6 +383,7 @@ function resetForm() {
         <UTextarea
           v-model="state.comments"
           :rows="compact ? 2 : 3"
+          maxlength="2000"
           placeholder="Existing home retrofit, remodel, new build, preferred showroom day..."
           class="w-full"
         />
